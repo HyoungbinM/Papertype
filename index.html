@@ -1,0 +1,1164 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PaperType</title>
+<meta name="description" content="잘 쓰인 심리학 논문을 읽고, 가리고, 다시 쓰면서 학술 영어 글쓰기를 연습하는 앱">
+<meta name="theme-color" content="#2753c9">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="icon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm and studious, a proofreader's desk: few hues, fine detail, lots of air.
+   IDEA: a journal page under correction. The paper is the sheet, your typing is the ink, mistakes get the red pen.
+   PICTURE: the live sheet itself: the current sentence set large in serif, letters turning from grey to ink as you type.
+   COLOUR and TYPE: blue-pencil top band, white sheet, ink #15171c, red-pen #d2361f for errors; Source Serif 4 for paper text, IBM Plex Sans KR for UI.
+   LAYOUT: top band with nav, outline rail left of the sheet, metrics under the sheet; rail folds into a menu below 900px. */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#121419);--ink:light-dark(#15171c,#e9ebf0);--mute:light-dark(#69707d,#9aa1ad);--faint:light-dark(#b4bac4,#4c525d);
+--line:light-dark(#e2e5ea,#2a2e37);--soft:light-dark(#f4f6f9,#1a1d24);--sheet:light-dark(#ffffff,#181b21);
+--blue:light-dark(#2753c9,#7d9cf0);--band:light-dark(#2753c9,#1b2c63);--bandink:#ffffff;
+--red:light-dark(#d2361f,#ff7a63);--redbg:light-dark(#fde6e1,#4a1f1a);--okbg:light-dark(#e6edfb,#1f2a47);--green:light-dark(#1d7a4a,#5cc98d);
+--serif:"Source Serif 4",Georgia,"Times New Roman",serif;--sans:"IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--sans);overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:var(--blue)}
+[hidden]{display:none!important}
+header{background:var(--band);color:var(--bandink);padding:0 max(3vw,14px);display:flex;align-items:center;gap:18px;flex-wrap:wrap;min-height:60px;position:sticky;top:0;z-index:20}
+.logo{font:600 22px/1 var(--serif);letter-spacing:-.01em;display:flex;align-items:center;gap:9px;color:#fff;text-decoration:none}
+.logo svg{width:26px;height:26px}
+nav{display:flex;gap:2px;flex-wrap:wrap;flex:1}
+nav a{color:#fff;opacity:.78;text-decoration:none;padding:8px 12px;border-radius:8px;font-weight:500;font-size:15px;min-height:40px;display:flex;align-items:center;gap:6px}
+nav a:hover{opacity:1;background:rgba(255,255,255,.1)}
+nav a.on{opacity:1;background:rgba(255,255,255,.18)}
+nav .badge{background:#fff;color:var(--band);border-radius:99px;font-size:12px;padding:0 7px;font-weight:700}
+.goal{display:flex;align-items:center;gap:8px;font-size:13px;opacity:.95}
+.goal .bar{width:90px;height:6px;border-radius:9px;background:rgba(255,255,255,.25);overflow:hidden}
+.goal .bar i{display:block;height:100%;background:#fff;width:0;transition:width .4s}
+main{max-width:1240px;margin:0 auto;padding:26px max(3vw,14px) 70px}
+h1{font:600 clamp(26px,3.4vw,36px)/1.1 var(--serif);margin:0 0 6px;text-wrap:balance;letter-spacing:-.01em}
+h2{font:600 22px/1.2 var(--serif);margin:0 0 12px}
+h3{font-size:15px;margin:0 0 8px;font-weight:600}
+.sub{color:var(--mute);font-size:14px}
+.btn{border:1px solid var(--line);background:var(--sheet);border-radius:10px;padding:9px 14px;min-height:44px;font-weight:500;font-size:15px;display:inline-flex;align-items:center;gap:6px}
+.btn:hover{border-color:var(--faint)}
+.btn.pri{background:var(--blue);border-color:var(--blue);color:#fff}
+.btn.ghost{border-color:transparent;background:transparent}
+.btn.sm{min-height:36px;padding:6px 11px;font-size:14px}
+.btn:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid color-mix(in srgb,var(--blue) 55%,transparent);outline-offset:2px}
+input[type=text],input[type=number],input[type=search],select,textarea{border:1px solid var(--line);background:var(--sheet);border-radius:10px;padding:9px 12px;font-size:16px;min-height:44px;width:100%}
+textarea{line-height:1.6;resize:vertical}
+label.f{display:grid;gap:4px;font-size:13px;color:var(--mute);font-weight:500}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:12px}
+.card{border:1px solid var(--line);border-radius:14px;background:var(--sheet);padding:18px}
+.note{font-size:13px;color:var(--mute)}
+.chip{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:99px;padding:3px 10px;font-size:13px;background:var(--sheet)}
+.chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.empty{padding:40px 20px;text-align:center;color:var(--mute)}
+/* practice */
+.prac{display:grid;grid-template-columns:240px minmax(0,1fr);gap:26px}
+.rail{position:sticky;top:80px;align-self:start;max-height:calc(100vh - 100px);overflow:auto;padding-right:4px}
+.rail .ptitle{font:600 15px/1.3 var(--serif);margin-bottom:4px}
+.rail details{border-top:1px solid var(--line);padding:6px 0}
+.rail summary{cursor:pointer;font-weight:600;font-size:14px;padding:6px 0;list-style:none;display:flex;justify-content:space-between;gap:8px}
+.rail summary::-webkit-details-marker{display:none}
+.rail summary small{color:var(--mute);font-weight:400}
+.paras{display:flex;flex-wrap:wrap;gap:5px;padding:4px 3px 6px}
+.pdot{width:30px;height:30px;border-radius:7px;border:1px solid var(--line);background:var(--sheet);font-size:12px;color:var(--mute);display:grid;place-items:center;position:relative;overflow:hidden;padding:0}
+.pdot i{position:absolute;left:0;bottom:0;height:3px;background:var(--blue)}
+.pdot.full{background:var(--okbg);color:var(--blue);border-color:transparent}
+.pdot.cur{outline:2px solid var(--ink);outline-offset:1px;color:var(--ink);font-weight:700}
+.railtog{display:none}
+.modes{display:flex;gap:4px;flex-wrap:wrap;border-bottom:1px solid var(--line);margin:14px 0 18px}
+.modes button{border:0;background:none;padding:10px 12px;min-height:44px;font-size:15px;font-weight:500;color:var(--mute);border-bottom:3px solid transparent;margin-bottom:-1px;display:flex;gap:6px;align-items:baseline}
+.modes button small{font-size:12px;opacity:.75}
+.modes button.on{color:var(--ink);border-bottom-color:var(--blue)}
+.loc{display:flex;gap:10px;flex-wrap:wrap;align-items:center;font-size:14px;color:var(--mute)}
+.loc b{color:var(--ink);font-weight:600}
+.sheet{position:relative;background:var(--sheet);border:1px solid var(--line);border-radius:4px 16px 16px 4px;padding:30px clamp(18px,4vw,48px) 30px clamp(26px,5vw,60px);box-shadow:0 1px 0 var(--line),0 18px 40px -28px rgba(20,30,60,.35)}
+.sheet::before{content:"";position:absolute;left:clamp(12px,2.4vw,30px);top:0;bottom:0;border-left:1.5px solid color-mix(in srgb,var(--red) 45%,transparent)}
+.ctx{font:400 17px/1.7 var(--serif);color:var(--mute);margin:0 0 18px}
+.ctx .sn{color:var(--ink)}
+.ctx .sn.has{border-bottom:1.5px dotted var(--blue);cursor:help}
+.typearea{position:relative;cursor:text}
+.tline{font:400 clamp(20px,2.4vw,25px)/1.65 var(--serif);letter-spacing:.005em;word-break:normal;overflow-wrap:anywhere}
+.tline .w{white-space:nowrap}
+.tline span.p{color:var(--faint)}
+.tline span.ok{color:var(--ink)}
+.tline span.x{color:var(--red);background:var(--redbg);border-radius:2px}
+.tline span.m{color:var(--blue);opacity:.7}
+.tline span.cur{box-shadow:-2px 0 0 0 var(--blue)}
+.typearea.focus .tline span.cur{animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{box-shadow:-2px 0 0 0 transparent}}
+@media (prefers-reduced-motion:reduce){.typearea.focus .tline span.cur{animation:none}}
+.hidin{position:absolute;opacity:0;left:0;top:0;width:100%;height:100%;resize:none;border:0;padding:0;font-size:16px;cursor:text}
+.focushint{margin-top:14px;font-size:13px;color:var(--mute)}
+.typearea.focus+.focushint{visibility:hidden}
+.after{color:var(--faint);font-size:13px;margin-top:16px}
+.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:12px;overflow:hidden;margin:16px 0}
+.metrics div{background:var(--sheet);padding:12px 14px}
+.metrics small{display:block;color:var(--mute);font-size:13px}
+.metrics b{font:600 24px/1.2 var(--sans);font-variant-numeric:tabular-nums}
+.pbar{height:5px;border-radius:9px;background:var(--line);overflow:hidden;margin-top:6px}
+.pbar i{display:block;height:100%;background:var(--blue)}
+.tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+.tog{display:inline-flex;align-items:center;gap:7px;font-size:14px;color:var(--mute);min-height:44px;cursor:pointer}
+.tog input{width:18px;height:18px;accent-color:var(--blue)}
+.kbd{font-size:12px;border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:0 5px;color:var(--mute)}
+.done-panel{margin-top:18px;border:1px solid var(--blue);background:var(--okbg);border-radius:14px;padding:18px}
+.done-panel h3{font-size:17px}
+.notes{margin-top:22px;display:grid;gap:10px}
+.steps{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.steps span{font-size:13px;padding:4px 11px;border-radius:99px;background:var(--soft);color:var(--mute)}
+.steps span.on{background:var(--blue);color:#fff}.steps span.ok{color:var(--blue)}
+.phase{font-weight:600;margin-bottom:8px}.phase .note{font-weight:400}
+.hidden-bar{height:84px;border-radius:10px;background:repeating-linear-gradient(-45deg,var(--soft) 0 10px,transparent 10px 20px);border:1px dashed var(--faint);margin-bottom:10px}
+.routine{border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:16px}
+.routine h3{margin-bottom:6px}
+.rt{display:grid;grid-template-columns:18px minmax(0,1fr) auto;gap:6px;align-items:center;width:100%;text-align:left;border:0;background:none;padding:7px 2px;min-height:36px;font-size:14px;border-radius:8px}
+.rt:hover{background:var(--soft)}.rt span{color:var(--green);font-weight:700}.rt small{color:var(--mute)}.rt.ok{color:var(--mute)}
+.cols2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px}
+.mine{font:400 16px/1.7 var(--serif);white-space:pre-wrap;background:var(--soft);border-radius:12px;padding:12px 14px}
+.scores{display:flex;gap:6px;flex-wrap:wrap}.scores span{font-size:13px;background:var(--okbg);color:var(--blue);border-radius:8px;padding:2px 8px}
+.nitem{border-left:3px solid var(--blue);padding:4px 0 4px 12px;font-size:14px}
+.nitem .mv{font-weight:600}
+.nitem .frame{font:italic 15px/1.5 var(--serif);color:var(--mute)}
+/* logic */
+.lrow{display:grid;grid-template-columns:28px minmax(0,1fr) minmax(0,220px);gap:12px;padding:14px 0;border-top:1px solid var(--line);align-items:start}
+.lrow .n{font-weight:700;color:var(--blue);font-size:14px;padding-top:3px}
+.lrow .st{font:400 17px/1.6 var(--serif)}
+.ai{margin-top:8px;font-size:14px;background:var(--soft);border-radius:10px;padding:10px 12px}
+.ai .mv{font-weight:600}
+.ai .match{color:var(--green);font-weight:600}
+.ai .miss{color:var(--red);font-weight:600}
+.prole{background:var(--soft);border-radius:12px;padding:12px 14px;margin-bottom:6px;font-size:15px}
+.sflow{display:grid;gap:8px;margin-top:10px}
+.sflow div{display:grid;grid-template-columns:44px minmax(0,1fr);gap:10px;font-size:14px}
+.sflow b{color:var(--blue)}
+/* reorder */
+.olist{display:grid;gap:8px;margin:10px 0}
+.oitem{text-align:left;border:1px solid var(--line);background:var(--sheet);border-radius:10px;padding:12px 14px;font:400 16px/1.55 var(--serif);min-height:44px;display:flex;gap:10px}
+.oitem .k{font:600 13px/1.9 var(--sans);color:var(--blue);flex:none;width:22px}
+.oitem.used{opacity:.35}
+.oitem.right{border-color:var(--green)}
+.oitem.wrong{border-color:var(--red)}
+/* recon */
+.gloss{font-size:18px;line-height:1.7;background:var(--soft);border-radius:12px;padding:14px 16px;margin-bottom:12px}
+.kw{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 12px}
+.diff{font:400 17px/1.8 var(--serif)}
+.diff mark{background:var(--redbg);color:var(--red);border-radius:3px;padding:0 2px}
+.diff del{color:var(--mute)}
+.stream{white-space:pre-wrap;font-size:15px;line-height:1.7;background:var(--soft);border-radius:12px;padding:14px 16px;margin-top:12px}
+.skel{display:grid;gap:8px;margin:10px 0}
+.skel div{border-left:3px solid var(--blue);padding:3px 0 3px 12px;font-size:14px}
+.skel em{font:italic 15px/1.5 var(--serif);color:var(--mute);display:block}
+/* library */
+.libhead{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:end;margin-bottom:16px}
+.filters{display:grid;grid-template-columns:minmax(0,2fr) repeat(2,minmax(0,1fr));gap:10px;margin-bottom:16px}
+.plist{display:grid;gap:12px}
+.pcard{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;align-items:center}
+.pcard .t{font:600 18px/1.3 var(--serif)}
+.pcard .m{font-size:14px;color:var(--mute)}
+.pcard .acts{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.drop{border:2px dashed var(--faint);border-radius:14px;padding:26px;text-align:center;color:var(--mute);cursor:pointer}
+.drop.over{border-color:var(--blue);background:var(--okbg)}
+.prog{font-size:14px;color:var(--blue);margin-top:8px}
+/* phrases */
+.phl{display:grid;gap:10px}
+.ph{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px}
+.ph .t{font:600 18px/1.4 var(--serif)}
+.ph .c{font:400 15px/1.6 var(--serif);color:var(--mute)}
+.ph .c b{color:var(--ink);font-weight:600;background:var(--okbg);border-radius:3px;padding:0 2px}
+.ph .src{font-size:13px;color:var(--mute);margin-top:4px}
+.ph select{min-height:36px;padding:4px 8px;font-size:14px;width:auto}
+/* review */
+.rv{max-width:760px}
+.rv .ctxq{font:400 21px/1.7 var(--serif);margin:10px 0 18px}
+.rv .blank{border-bottom:2px solid var(--blue);color:var(--blue);padding:0 4px}
+/* stats */
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr));gap:12px;margin-bottom:22px}
+.tile{border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.tile small{color:var(--mute);font-size:13px;display:block}
+.tile b{font:600 clamp(24px,3vw,30px)/1.2 var(--sans);font-variant-numeric:tabular-nums}
+.tile span{display:block;font-size:13px;color:var(--mute)}
+.bars{display:grid;grid-template-columns:repeat(30,minmax(0,1fr));gap:3px;align-items:end;height:160px;border-bottom:1px solid var(--line)}
+.bars div{background:var(--blue);border-radius:3px 3px 0 0;min-height:2px;position:relative}
+.bars div.zero{background:var(--line)}
+.bars div.today{background:var(--red)}
+.blab{display:flex;justify-content:space-between;font-size:12px;color:var(--mute);margin-top:4px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line)}
+th{font-weight:600;color:var(--mute);font-size:13px}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+/* misc */
+#savebtn{position:fixed;z-index:50;background:var(--ink);color:var(--bg);border:0;border-radius:9px;padding:8px 12px;font-size:14px;font-weight:600;min-height:38px;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:14px;z-index:60;max-width:90vw}
+.modal{position:fixed;inset:0;background:rgba(10,14,24,.5);display:grid;place-items:center;z-index:70;padding:16px}
+.modal .card{max-width:440px;width:100%}
+.sync{font-size:12px;opacity:.8}
+.foot{margin-top:40px;font-size:13px;color:var(--mute);border-top:1px solid var(--line);padding-top:14px}
+@media(max-width:900px){.prac{grid-template-columns:minmax(0,1fr)}.rail{position:static;max-height:none;display:none;border:1px solid var(--line);border-radius:12px;padding:10px 14px}.rail.open{display:block}.railtog{display:inline-flex}.lrow{grid-template-columns:24px minmax(0,1fr)}.lrow>:nth-child(3){grid-column:2}}
+@media(max-width:600px){.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.filters{grid-template-columns:minmax(0,1fr)}.pcard{grid-template-columns:minmax(0,1fr)}.pcard .acts{justify-content:flex-start}.goal{display:none}header{gap:8px;padding-block:6px}nav a{padding:6px 9px;font-size:14px}.ph{grid-template-columns:minmax(0,1fr)}}
+.guide{display:grid;grid-template-columns:190px minmax(0,1fr);gap:44px;max-width:1080px}
+.gtoc{position:sticky;top:84px;align-self:start;display:flex;flex-direction:column;gap:1px;max-height:calc(100vh - 100px);overflow:auto}
+.gtoc b{font-size:12px;color:var(--mute);font-weight:600;padding:0 10px 6px}
+.gtoc button{text-align:left;background:none;border:0;padding:6px 10px;border-radius:7px;color:var(--mute);font-size:14px;line-height:1.35}
+.gtoc button:hover{background:var(--soft);color:var(--ink)}.gtoc button.on{color:var(--blue);font-weight:600}
+.gdoc{max-width:740px}.gdoc>section{padding:30px 0 6px;border-top:1px solid var(--line);scroll-margin-top:76px}.gdoc>section:first-of-type{border-top:0;padding-top:8px}
+.gdoc h2{margin-bottom:6px}.gdoc h3{margin:20px 0 6px}.gdoc p,.gdoc li{line-height:1.75}.gdoc p{margin:0 0 12px}
+.gdoc ol,.gdoc ul{padding-left:1.35em;margin:0 0 14px}.gdoc li{margin:3px 0}.gdoc .lead{font-size:17px;color:var(--ink);margin-bottom:16px}
+.gdoc .en{color:var(--mute);font:400 15px var(--sans);margin-left:6px}
+.gdoc .tip{background:var(--soft);border-radius:10px;padding:11px 15px;margin:14px 0;font-size:15px}.gdoc .tip b:first-child{margin-right:6px}
+.gdoc table{margin:6px 0 14px}.gdoc td,.gdoc th{padding:8px 10px}
+.gstart{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:16px 0}
+.gstart div{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--sheet)}.gstart i{font:600 13px var(--sans);color:var(--blue);font-style:normal;display:block;margin-bottom:4px}
+@media(max-width:860px){.guide{grid-template-columns:1fr;gap:0}.gtoc{display:none}}
+.rubrow{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px 14px;padding:10px 0;border-top:1px solid var(--line)}.rubrow .seg{display:flex;gap:6px;flex-shrink:0}.rubrow .seg .chip{min-width:40px;min-height:40px;justify-content:center;font-size:15px;cursor:pointer}
+.appbtn{background:#fff;color:var(--band);border:0;border-radius:9px;padding:7px 12px;font-weight:600;font-size:14px;min-height:38px}
+.connrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:end}
+.pill{display:inline-block;font-size:12px;border-radius:99px;padding:1px 8px;background:var(--soft);color:var(--mute)}
+.pill.ok{background:var(--okbg);color:var(--blue)}.pill.warn{background:var(--redbg);color:var(--red)}
+.log{font-size:13px;color:var(--mute);max-height:160px;overflow:auto;white-space:pre-wrap;background:var(--soft);border-radius:10px;padding:8px 10px;margin-top:8px}
+</style>
+</head>
+<body>
+<header>
+  <a class="logo" href="#practice"><svg viewBox="0 0 26 26" aria-hidden="true"><rect x="4" y="2" width="18" height="22" rx="2" fill="#fff"/><path d="M8 8h10M8 12h10M8 16h6" stroke="#2753c9" stroke-width="2" stroke-linecap="round"/><path d="M15 17.5l2 2 4-5" stroke="#d2361f" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg>PaperType</a>
+  <nav>
+    <a href="#guide">사용법</a>
+    <a href="#practice">연습</a>
+    <a href="#library">라이브러리</a>
+    <a href="#patterns">구조 비교</a>
+    <a href="#phrases">표현집</a>
+    <a href="#review">복습 <span class="badge" id="duebadge" hidden></span></a>
+    <a href="#stats">통계</a>
+    <a href="#connect">설정·연동</a>
+  </nav>
+  <div class="goal" title="오늘의 학습 목표"><span id="goaltxt">오늘 0/25분</span><span class="bar"><i id="goalbar"></i></span></div>
+  <button class="appbtn" id="appbtn" hidden></button>
+</header>
+<main>
+  <section class="view" id="v-guide" hidden></section>
+  <section class="view" id="v-practice"><div class="empty">불러오는 중…</div></section>
+  <section class="view" id="v-library" hidden></section>
+  <section class="view" id="v-patterns" hidden></section>
+  <section class="view" id="v-phrases" hidden></section>
+  <section class="view" id="v-review" hidden></section>
+  <section class="view" id="v-stats" hidden></section>
+  <section class="view" id="v-connect" hidden></section>
+  <p class="foot">PaperType은 잘 쓰인 글을 복제하는 능력이 아니라, 잘 쓰인 글을 만들어 낸 원리를 학습하고 재현하는 능력을 훈련합니다. AI는 대신 쓰지 않고 비교와 피드백만 돕습니다. 각자 올린 논문과 학습 기록은 본인에게만 보이며, 앱을 공유해도 다른 사람에게 전달되지 않습니다. <span id="syncnote"></span></p>
+</main>
+<button id="savebtn" hidden>＋ 표현집에 저장</button>
+<div id="toast" hidden></div>
+<div class="modal" id="modal" hidden><div class="card"><p id="mtext" style="margin-top:0"></p><div class="row" style="justify-content:flex-end"><button class="btn" id="mno">취소</button><button class="btn pri" id="myes">확인</button></div></div></div>
+<script>
+{
+/* ================= helpers ================= */
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const dstr=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const today=()=>dstr(new Date());
+const addDays=(n)=>{const d=new Date();d.setDate(d.getDate()+n);return dstr(d)};
+const newId=()=>Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-4);
+let toastT;function toast(m){const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>t.hidden=true,2600)}
+function ask(msg){return new Promise(res=>{$('#mtext').textContent=msg;$('#modal').hidden=false;const done=v=>{$('#modal').hidden=true;$('#myes').onclick=$('#mno').onclick=null;res(v)};$('#myes').onclick=()=>done(true);$('#mno').onclick=()=>done(false)})}
+function hash(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0}
+function rng(seed){let a=seed||1;return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+
+/* ================= storage: private db with local fallback ================= */
+const LS={get(k){try{const v=localStorage.getItem('pt:'+k);return v?JSON.parse(v):null}catch(e){return null}},set(k,v){try{localStorage.setItem('pt:'+k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem('pt:'+k)}catch(e){}}};
+/* IndexedDB: durable on-device store, the main store for viewers who cannot write to the account store */
+const IDB={p:null,open(){if(!this.p)this.p=new Promise(res=>{try{const r=indexedDB.open('papertype',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>res(r.result);r.onerror=()=>res(null)}catch(e){res(null)}});return this.p},
+  async tx(mode,fn){const d=await this.open();if(!d)return null;return new Promise(res=>{try{const q=fn(d.transaction('kv',mode).objectStore('kv'));q.onsuccess=()=>res(q.result??null);q.onerror=()=>res(null)}catch(e){res(null)}})},
+  get(k){return this.tx('readonly',s=>s.get(k))},set(k,v){return this.tx('readwrite',s=>s.put(v,k))},del(k){return this.tx('readwrite',s=>s.delete(k))},keys(){return this.tx('readonly',s=>s.getAllKeys())}};
+let DB=null,UID=null,AI=null,AIC=null,DESK=null;
+/* AIC = the Claude client when this page may call it; AI = what practice screens use (null when the "AI 없이" setting is on). Check-up scoring may still use AIC (DAI). */
+function applyAI(){AI=S.opts.noAI?null:AIC}
+const DAI=()=>AI||(S.opts.diagAI!==false?AIC:null);
+const ref=k=>DB.collection('data/users/'+UID).doc(k);
+async function load(k){if(DB){try{const s=await ref(k).get();if(s.exists){const v=JSON.parse(JSON.stringify(s.data()));LS.set(k,v);IDB.set(k,v);return v}}catch(e){}}const v=await IDB.get(k);return v??LS.get(k)}
+const timers={},writing={},queued={},itimers={};
+function save(k,v,delay=900){LS.set(k,v);clearTimeout(itimers[k]);itimers[k]=setTimeout(()=>IDB.set(k,JSON.parse(JSON.stringify(v))),Math.min(delay,600));if(!DB)return;queued[k]=v;clearTimeout(timers[k]);timers[k]=setTimeout(()=>flush(k),delay)}
+function goLocal(){if(!DB)return;DB=null;toast('이 계정으로는 Claude 저장소에 쓸 수 없어 이 기기에 저장합니다. 설정·연동에서 백업을 내보내 두세요.');$('#syncnote').textContent=LOCALNOTE}
+const LOCALNOTE='지금은 학습 기록이 이 기기(브라우저 또는 데스크톱 앱)에만 저장됩니다. 설정·연동 화면에서 가끔 백업 파일을 내보내 두세요.';
+async function flush(k,retry){if(writing[k]){timers[k]=setTimeout(()=>flush(k),400);return}const v=queued[k];if(v===undefined)return;delete queued[k];writing[k]=true;
+  try{await ref(k).set(v)}catch(e){const c=e&&e.code;if(c==='quota_exceeded')toast('저장 공간이 가득 찼습니다. 사용하지 않는 논문을 삭제해 주세요.');else if(c==='unavailable'&&!retry){queued[k]=queued[k]??v;writing[k]=false;setTimeout(()=>flush(k,true),1200+Math.random()*1500);return}else if(c==='invalid_argument'){if(JSON.stringify(v).length>250000)toast('저장하지 못했습니다(문서가 너무 큽니다). 본문을 나눠 올려 주세요.');else{writing[k]=false;goLocal();return}}}
+  writing[k]=false}
+async function removeKey(k){LS.del(k);IDB.del(k);if(DB)try{await ref(k).delete()}catch(e){}}
+
+/* ================= text processing ================= */
+const ABBR=/(?:\b(?:e\.g|i\.e|et al|vs|cf|etc|Fig|Figs|Eq|Eqs|No|Nos|Vol|pp|p|Dr|Mr|Ms|Mrs|Prof|St|approx|ca|Jr|Sr|Ph\.D|resp|viz|Ch|Sec|ed|eds|Inc|Co|Ltd)|\b[A-Z]|\bU\.S|\bU\.K)\.$/;
+function splitSents(t){t=t.replace(/\s+/g,' ').trim();if(!t)return[];const out=[];let st=0;const re=/[.?!]["'”’)\]]*\s+(?=["'“‘(\[]?[A-Z0-9])/g;let m;
+  while((m=re.exec(t))){const end=m.index+m[0].trimEnd().length;const cand=t.slice(st,end);const head=t.slice(st,m.index+1);
+    if(ABBR.test(head))continue;const op=(cand.match(/\(/g)||[]).length,cl=(cand.match(/\)/g)||[]).length;if(op>cl)continue;
+    out.push(cand.trim());st=end}
+  const rest=t.slice(st).trim();if(rest)out.push(rest);return out}
+function clean(t){return t.normalize('NFKC').replace(/­/g,'').replace(/…/g,'...').replace(/[​﻿]/g,'').replace(/\s+/g,' ').trim()}
+function joinLines(lines){let s='';for(const raw of lines){const l=raw.trim();if(!l)continue;if(!s){s=l;continue}
+  if(/[A-Za-z]-$/.test(s)&&/^[a-z]/.test(l))s=s.slice(0,-1)+l;else s+=' '+l}return s}
+function parseText(txt){const secs=[];let cur=null,buf=[];
+  const flushP=()=>{const t=clean(joinLines(buf));buf=[];if(!t)return;if(!cur){cur={name:'Text',paras:[]};secs.push(cur)}const s=splitSents(t);if(s.length)cur.paras.push({s})};
+  for(const line of txt.replace(/\r/g,'').split('\n')){const h=line.match(/^\s*#{1,3}\s*(.+)$/);
+    if(h){flushP();cur={name:clean(h[1]),paras:[]};secs.push(cur)}else if(!line.trim())flushP();else buf.push(line)}
+  flushP();return secs.filter(s=>s.paras.length)}
+const paperText=p=>p.sections.map(s=>'## '+s.name+'\n\n'+s.paras.map(x=>x.s.join(' ')).join('\n\n')).join('\n\n');
+const CITE=/\s?\((?=[^()]*\b(?:19|20)\d{2}[a-z]?\b)(?![^()]*\b(?:SD|SE|M|N|n|p|b|r|β|OR|CI)\s*[=<>])[^()]*\)/g;
+const tgt=s=>S.opts.skipCite?s.replace(CITE,'').replace(/\s+([.,;:])/g,'$1').replace(/\s{2,}/g,' ').trim():s;
+function nc(c){if(c==='‘'||c==='’'||c==='‛'||c==='′'||c==='`')return"'";if(c==='“'||c==='”'||c==='″')return'"';if(/[‐-―−]/.test(c))return'-';if(c===' ')return' ';const b=c.normalize('NFD')[0];return b}
+function eq(a,b){if(a===b)return true;const x=nc(b);if(x.charCodeAt(0)>126)return a!==' '||b===' ';return nc(a)===x}
+
+/* ================= academic word list for cloze ================= */
+const ACAD=new Set('however although whereas while moreover furthermore additionally consistently consistent inconsistent suggest suggests suggested suggesting indicate indicates indicated demonstrate demonstrated show showed shown little known examined examine investigated investigate explored extend extends address addresses gap limited despite thus therefore hence accordingly rather instead specifically namely overall notably particularly likely may might potential potentially relatively substantially considerably significant significantly robust evidence previous prior present current findings associated association associations linked predicted moderated moderate mediated whether underlying mechanisms account conversely nevertheless nonetheless similarly likewise contrast importantly crucially plausible possibility perspective hypothesized expected qualified implications imply implies limitations future employ disentangle offers useful understanding conditions emerge sought central component reported reporting tested directly uniform obscuring heterogeneity pronounced abundant alternative assessed indexed negligible substantial'.split(' '));
+const STOP=new Set('the a an and or but of to in on at for with by from as is are was were be been being that this these those it its their there which who whom whose than then such into over under between among about more most less our we they he she his her them not no can will would should could also has have had do does did each other both only same so very what when where why how all any some'.split(' '));
+function clozeMask(t,seed){const r=rng(seed);const words=[...t.matchAll(/[A-Za-z][A-Za-z'’-]*/g)];const pick=new Set();
+  words.forEach((w,i)=>{if(ACAD.has(w[0].toLowerCase()))pick.add(i)});
+  const target=Math.max(1,Math.round(words.length*.28));const cand=words.map((w,i)=>i).filter(i=>!pick.has(i)&&words[i][0].length>=6&&!STOP.has(words[i][0].toLowerCase()));
+  while(pick.size<target&&cand.length){pick.add(cand.splice(Math.floor(r()*cand.length),1)[0])}
+  const m=new Set(),first=new Set();[...pick].forEach(i=>{const w=words[i];first.add(w.index);for(let k=0;k<w[0].length;k++)m.add(w.index+k)});return{m,first}}
+
+/* ================= rhetorical moves ================= */
+const MOVES=[['Introduction',['Establishing importance|주제의 중요성 제시','Making a generalization|일반적 사실 제시','Reviewing previous research|선행연구 검토','Identifying a gap|연구 공백 제시','Raising a question|질문 제기','Proposing an explanation|설명·가능성 제시','Stating the objective|연구 목적 제시','Presenting hypotheses|가설 제시','Outlining the study|연구 개요']],
+['Method',['Describing participants|참가자 기술','Describing procedure|절차 기술','Describing measures|측정 도구 기술','Describing analysis|분석 방법 기술']],
+['Results',['Restating the aim|목적 재진술','Reporting a result|결과 보고','Pointing to a table or figure|표·그림 지시','Comparing results|결과 비교','Commenting on a result|결과 논평']],
+['Discussion',['Summarizing findings|결과 요약','Interpreting findings|결과 해석','Comparing with prior work|선행연구와 비교','Stating implications|시사점 제시','Acknowledging limitations|한계 인정','Suggesting future research|후속 연구 제안','Concluding|결론']],
+['General',['Elaborating|부연 설명','Contrasting|대조','Giving an example|예시','Defining a term|용어 정의','Drawing an inference|추론']]];
+const MOVE_EN=MOVES.flatMap(g=>g[1].map(x=>x.split('|')[0]));
+const MOVE_KO=Object.fromEntries(MOVES.flatMap(g=>g[1].map(x=>x.split('|'))));
+const moveOpts=sel=>'<option value="">— 역할 선택 —</option>'+MOVES.map(g=>`<optgroup label="${g[0]}">`+g[1].map(x=>{const[e,k]=x.split('|');return`<option value="${e}"${sel===e?' selected':''}>${k} · ${e}</option>`}).join('')+'</optgroup>').join('');
+const TAGS=['연결·전환','헤징','공백 제시','목적·가설','결과 보고','해석·논의','한계·제안','기타'];
+const guessTag=mv=>!mv?'기타':/gap|question/i.test(mv)?'공백 제시':/objective|hypoth|outlin/i.test(mv)?'목적·가설':/result|table|aim/i.test(mv)?'결과 보고':/limitation|future/i.test(mv)?'한계·제안':/interpret|implication|summar|prior|conclud|inference/i.test(mv)?'해석·논의':'기타';
+
+/* ================= sample paper (fictional, written for practice) ================= */
+const SAMPLE={id:'sample',title:'Is Marriage Equally Rewarding for Everyone? Personal Resources and the Marital Status–Well-Being Link',authors:'PaperType 예시',journal:'예시 텍스트',year:'2026',field:'관계심리학',sample:true,
+sections:parseText(`## Abstract
+Although marriage is generally associated with greater happiness, little is known about whether this association varies across levels of personal resources. Drawing on a hypothetical sample of 2,140 adults, the present study examined whether income, education, and perceived social support moderated the link between marital status and life satisfaction. Married participants reported higher life satisfaction than unmarried participants, but this difference was considerably smaller among those with abundant personal resources. These findings suggest that the benefits of marriage may depend, in part, on what individuals bring to the relationship.
+
+## Introduction
+Romantic relationships are a central component of human well-being. Previous research has consistently linked marital status to subjective well-being, with married individuals reporting greater happiness and life satisfaction than their unmarried counterparts. However, less is known about the conditions under which these differences emerge. The present study sought to address this gap.
+
+One possibility is that marriage functions as a source of resources that individuals would otherwise lack. From this perspective, a spouse may provide financial security, emotional support, and a stable social network. If this is the case, the well-being advantage of marriage should be most pronounced among individuals who have few alternative sources of such resources. Conversely, individuals who already possess abundant resources may gain relatively little from marriage.
+
+To date, however, few studies have directly tested this resource-substitution account. Most prior work has treated the association between marital status and well-being as uniform across the population, thereby obscuring potentially meaningful heterogeneity. Accordingly, we examined whether income, education, and perceived social support moderated the association between marital status and life satisfaction. We hypothesized that the association would be weaker among individuals with greater personal resources.
+
+## Method
+Participants were 2,140 adults (52% women; mean age = 41.3 years, SD = 11.8) recruited through an online panel. Life satisfaction was assessed with the five-item Satisfaction With Life Scale (α = .88). Personal resources were indexed by household income, years of education, and perceived social support.
+
+## Results
+As expected, married participants reported higher life satisfaction than unmarried participants (b = 0.42, SE = 0.06, p < .001). More importantly, this association was qualified by a significant interaction with perceived social support (b = −0.15, SE = 0.04, p < .001). Simple slope analyses indicated that the marital status difference was substantial at low levels of support but negligible at high levels of support.
+
+## Discussion
+The present findings extend previous research by showing that the well-being advantage of marriage is not uniform. Consistent with the resource-substitution account, married and unmarried individuals differed most clearly when personal resources were scarce. These results imply that, among individuals who already enjoy strong social ties, marriage may matter less for happiness than is commonly assumed.
+
+Several limitations should be noted. First, because the data were cross-sectional, we cannot rule out the possibility that happier individuals are more likely to marry. Future research should employ longitudinal designs to disentangle selection from causation. Nevertheless, the present study offers a useful starting point for understanding when, and for whom, marriage is associated with greater well-being.`)};
+const countS=p=>p.sections.reduce((a,s)=>a+s.paras.reduce((b,x)=>b+x.s.length,0),0);
+
+/* ================= state ================= */
+const S={lib:[],papers:{sample:SAMPLE},prog:{},ana:{},phrases:{items:[]},stats:{days:{},goal:30,topic:'',done:[]},moves:{items:[]},schemas:{},rewrite:{items:[]},diag:{items:[]},cur:null,mode:'recall',view:'practice',opts:{skipCite:true,hint:true,predict:false,rhint:false,noAI:false,diagAI:true}};
+const libAll=()=>[...S.lib,{id:'sample',title:SAMPLE.title,authors:SAMPLE.authors,journal:SAMPLE.journal,year:SAMPLE.year,field:SAMPLE.field,total:countS(SAMPLE),sample:true}];
+async function getPaper(id){if(S.papers[id])return S.papers[id];const p=await load('paper-'+id);if(p)S.papers[id]=p;return p}
+async function getProg(id){if(S.prog[id])return S.prog[id];const p=(await load('prog-'+id))||{};S.prog[id]=Object.assign({done:{},at:[0,0,0],labels:{},drafts:{},rec:{},order:{},recall:{},tr:{},explain:{}},p);return S.prog[id]}
+async function getAna(id,s){const k='ana-'+id+'-'+s;if(S.ana[k])return S.ana[k];S.ana[k]=(await load(k))||{p:{},sec:null};return S.ana[k]}
+const saveProg=()=>{const c=S.cur;if(c)save('prog-'+c.pid,c.prog,1500)};
+const saveStats=()=>save('stats',S.stats,3000);
+const saveOpts=()=>LS.set('opts',S.opts);
+function day(){const d=today();return S.stats.days[d]||(S.stats.days[d]={chars:0,ms:0,sents:0,paras:0})}
+function bump(f,n=1){const d=day();d[f]=(d[f]||0)+n;saveStats()}
+function addActive(ms){day().ms+=ms;paintGoal()}
+let lastIn=0;document.addEventListener('input',e=>{if(!e.target.matches('textarea,input[type=text]')||e.target.id==='inp')return;const now=performance.now();if(lastIn&&now-lastIn<10000)addActive(now-lastIn);lastIn=now});
+/* rhetorical-move index across papers, for pattern comparison */
+function upMove(o,fromAI){const xs=S.moves.items;const ix=xs.findIndex(x=>x.id===o.id);if(ix>=0){const x=xs[ix];if(!fromAI&&x.src==='ai'){x.mine=o.move;}else Object.assign(x,o,{src:fromAI?'ai':'me'})}else xs.push({...o,src:fromAI?'ai':'me'});if(xs.length>800)xs.splice(0,xs.length-800);save('moves',S.moves,2000)}
+/* delayed paragraph rewrite queue */
+function schedRewrite(c){const id=`${c.pid}.${c.s}.${c.p}`;if(S.rewrite.items.some(x=>x.id===id))return;S.rewrite.items.push({id,pid:c.pid,pt:c.paper.title,sec:c.paper.sections[c.s].name,s:c.s,p:c.p,due:addDays(1),ivl:1,reps:0});save('rewrite',S.rewrite,800);paintDue()}
+function paintGoal(){const m=Math.round((S.stats.days[today()]?.ms||0)/60000),g=S.stats.goal||25;$('#goaltxt').textContent=`오늘 ${m}/${g}분`;$('#goalbar').style.width=Math.min(100,m/g*100)+'%'}
+function paintDue(){const n=S.phrases.items.filter(p=>(p.due||'')<=today()).length+S.rewrite.items.filter(p=>(p.due||'')<=today()).length;const b=$('#duebadge');b.hidden=!n;b.textContent=n}
+
+/* ================= AI (Claude) ================= */
+function parseJ(t){const a=t.indexOf('{'),b=t.lastIndexOf('}');return JSON.parse(t.slice(a,b+1))}
+function aiErr(e){const c=e&&e.code;if(c==='not_granted'){AI=AIC=null;toast('AI 분석 권한이 없어 AI 기능을 숨깁니다.');rerender()}else if(c==='off')toast('AI 없이 설정이 켜져 있습니다.');else if(c==='rate_limited')toast('요청이 많습니다. 잠시 뒤 다시 눌러 주세요.');else toast('AI 응답을 받지 못했습니다. 다시 시도해 주세요.')}
+async function aiJSON(prompt,cli=AI){if(!cli)throw{code:'off'};try{if(typeof cli.json==='function'){const v=await cli.json(prompt,{modelTier:'default'});return typeof v==='string'?parseJ(v):v}}catch(e){if(e&&e.code)throw e}const r=await cli(prompt,{modelTier:'default'});return parseJ(r.text)}
+async function aiStream(prompt,box){box.hidden=false;box.textContent='생각하는 중…';const r=await AI(prompt,{cache:false,modelTier:'default',onText:({text})=>{box.textContent=text}});box.textContent=r.text;return r.text}
+const MOVE_LIST=MOVE_EN.join('; ');
+async function analyzePara(force){const c=S.cur,sec=c.paper.sections[c.s],P=sec.paras[c.p].s;const ana=await getAna(c.pid,c.s);if(ana.p[c.p]&&!force)return ana.p[c.p];
+  const prompt=`You are an expert in English academic writing and rhetorical move analysis (Swales' CARS model and genre-based pedagogy) for psychology journal articles. A Korean graduate student is studying this paragraph from the "${sec.name}" section of the paper "${c.paper.title}".
+Analyze each sentence's rhetorical function. Return ONLY valid JSON of this shape:
+{"paragraph":{"role":"short English label of this paragraph's function in the section","role_ko":"Korean, one sentence"},"sentences":[{"move":"one label from the allowed list","role_ko":"Korean: what this sentence does, one short sentence","gloss_ko":"natural Korean rendering of the sentence's meaning (not word-for-word)","frame":"reusable English sentence template: keep the academic phrasing, replace topic-specific content with bracketed slots such as [X], [Y], [population], [outcome]","note_ko":"Korean: one expression, hedge, or cohesion device worth learning, quoting it in English"}]}
+The "sentences" array must have exactly ${P.length} items, in order.
+Allowed move labels: ${MOVE_LIST}.
+Paragraph:
+${P.map((s,i)=>`[${i+1}] ${s}`).join('\n')}`;
+  const r=await aiJSON(prompt);if(!r||!Array.isArray(r.sentences))throw{code:'bad'};while(r.sentences.length<P.length)r.sentences.push({});r.sentences.length=P.length;
+  ana.p[c.p]=r;save('ana-'+c.pid+'-'+c.s,ana,500);
+  r.sentences.forEach((x,i)=>{if(x&&x.move)upMove({id:key(c.s,c.p,i)+'@'+c.pid,pid:c.pid,pt:c.paper.title,j:c.paper.journal||'',sec:sec.name,move:x.move,text:P[i],frame:x.frame||''},true)});bump('logic');return r}
+async function analyzeSection(){const c=S.cur,sec=c.paper.sections[c.s];const ana=await getAna(c.pid,c.s);let budget=14000;
+  const paras=sec.paras.map((p,i)=>{let t=p.s.join(' ');if(t.length>1400)t=t.slice(0,1400)+' …';budget-=t.length;return budget>0?`[P${i+1}] ${t}`:`[P${i+1}] ${p.s[0]} …`});
+  const prompt=`You are an expert in rhetorical move analysis of psychology journal articles. Analyze how the paragraphs of the "${sec.name}" section of "${c.paper.title}" work together. Return ONLY valid JSON: {"paragraphs":[{"role":"short English label","role_ko":"Korean: this paragraph's job in the section, one sentence"}],"flow_ko":"Korean, 2-4 sentences: how the argument progresses across the section and why this order works"}. "paragraphs" must have exactly ${sec.paras.length} items in order.
+${paras.join('\n\n')}`;
+  const r=await aiJSON(prompt);if(!r||!Array.isArray(r.paragraphs))throw{code:'bad'};ana.sec=r;save('ana-'+c.pid+'-'+c.s,ana,500);return r}
+
+/* ================= practice ================= */
+const MODES=[['recall','인출 필사','Read · Hide · Write'],['copy','보고 필사','Copy'],['cloze','빈칸','Cloze'],['recon','재구성','Reconstruct'],['order','순서','Reorder'],['logic','논리','Logic'],['transfer','먼저 쓰기·전이','Write first']];
+const ROUTINE=[['first','직접 작성하기',5,'transfer'],['copy','모범 문단 필사',5,'recall'],['logic','비교·논리 분석',5,'logic'],['rewrite','원문 없이 재작성',5,'#review'],['apply','내 연구에 적용',7,'transfer'],['review','표현 복습',3,'#review']];
+function routineDone(k){const d=S.stats.days[today()]||{};return{first:d.first,copy:(d.sents||0)+(d.recall||0),logic:(d.logic||0)+(d.explain||0),rewrite:(d.rewrite||0),apply:d.transfer,review:d.review}[k]>0}
+function routineHTML(){return`<div class="routine"><h3>오늘의 30분</h3>${ROUTINE.map(r=>`<button class="rt${routineDone(r[0])?' ok':''}" data-rt="${r[3]}"><span>${routineDone(r[0])?'✓':''}</span>${r[1]}<small>${r[2]}분</small></button>`).join('')}<p class="note" style="margin:6px 0 0">인지 원리에 따른 예시 배분이며, 검증된 최적 비율은 아닙니다.</p></div>`}
+let TY=null;
+async function openPaper(pid,at){const paper=await getPaper(pid);if(!paper){toast('논문을 불러오지 못했습니다.');return false}const prog=await getProg(pid);
+  let [s,p,i]=at||prog.at||[0,0,0];if(!paper.sections[s])s=0;if(!paper.sections[s].paras[p])p=0;if(i>=paper.sections[s].paras[p].s.length)i=0;
+  S.cur={pid,paper,prog,s,p,i};LS.set('last',pid);return true}
+function setPos(s,p,i){const c=S.cur;c.s=s;c.p=p;c.i=i;c.prog.at=[s,p,i];saveProg();renderPractice()}
+const P=()=>S.cur.paper.sections[S.cur.s].paras[S.cur.p].s;
+const key=(s,p,i)=>`${s}.${p}.${i}`;
+function nextPara(){const c=S.cur,secs=c.paper.sections;if(c.p+1<secs[c.s].paras.length)return[c.s,c.p+1];if(c.s+1<secs.length)return[c.s+1,0];return null}
+function prevPara(){const c=S.cur,secs=c.paper.sections;if(c.p>0)return[c.s,c.p-1];if(c.s>0)return[c.s-1,secs[c.s-1].paras.length-1];return null}
+async function renderPractice(){const v=$('#v-practice');
+  if(!S.cur){const last=LS.get('last');const ok=(last&&await openPaper(last))||await openPaper('sample');if(!ok)return}
+  const c=S.cur,paper=c.paper,sec=paper.sections[c.s],pp=sec.paras[c.p].s;
+  const done=Object.keys(c.prog.done).length,total=countS(paper);
+  v.innerHTML=`<div class="prac"><aside class="rail" id="rail">${railHTML()}</aside><div>
+   <div class="row" style="justify-content:space-between;align-items:flex-start"><div><div class="sub">${esc(paper.journal||'')}${paper.year?' · '+esc(paper.year):''}${paper.sample?' · 연습용으로 직접 작성한 가상의 논문입니다':''}</div><h1>${esc(paper.title)}</h1></div>
+   <button class="btn sm railtog" id="railtog">목차 ▾</button></div>
+   <div class="loc"><span><b>${esc(sec.name)}</b> · 문단 ${c.p+1}/${sec.paras.length}${['copy','cloze','recon','recall'].includes(S.mode)?` · 문장 ${Math.min(c.i+1,pp.length)}/${pp.length}`:''}</span><span>전체 ${done}/${total} 문장 학습 (${Math.round(done/total*100)}%)</span></div>
+   <div class="modes" role="tablist">${MODES.map(m=>`<button role="tab" data-mode="${m[0]}" class="${S.mode===m[0]?'on':''}" aria-selected="${S.mode===m[0]}">${m[1]} <small>${m[2]}</small></button>`).join('')}</div>
+   <div id="stage"></div></div></div>`;
+  $('#railtog').onclick=()=>$('#rail').classList.toggle('open');
+  $$('.modes button').forEach(b=>b.onclick=()=>{S.mode=b.dataset.mode;LS.set('mode',S.mode);renderPractice()});
+  $$('.pdot').forEach(b=>b.onclick=()=>{const[s,p]=b.dataset.sp.split('.').map(Number);const n=S.cur.paper.sections[s].paras[p].s.length;let i=0;while(i<n&&S.cur.prog.done[key(s,p,i)])i++;setPos(s,p,i>=n?0:i)});
+  $$('[data-rt]').forEach(b=>b.onclick=()=>{const t=b.dataset.rt;if(t[0]==='#'){location.hash=t.slice(1);return}S.mode=t;LS.set('mode',t);if(t==='transfer')S.cur.trStep=null;renderPractice()});
+  ({copy:stageType,cloze:stageType,recall:stageRecall,recon:stageRecon,order:stageOrder,logic:stageLogic,transfer:stageTransfer})[S.mode]()}
+function railHTML(){const c=S.cur;return routineHTML()+`<div class="ptitle">${esc(c.paper.title)}</div><div class="note" style="margin-bottom:8px"><a href="#library">다른 논문 고르기</a></div>`+c.paper.sections.map((sec,s)=>{const n=sec.paras.reduce((a,x)=>a+x.s.length,0);let d=0;
+  const dots=sec.paras.map((x,p)=>{const k=x.s.filter((_,i)=>c.prog.done[key(s,p,i)]).length;d+=k;const full=k===x.s.length;return`<button class="pdot${full?' full':''}${s===c.s&&p===c.p?' cur':''}" data-sp="${s}.${p}" aria-label="${esc(sec.name)} 문단 ${p+1}">${p+1}${!full&&k?`<i style="width:${k/x.s.length*100}%"></i>`:''}</button>`}).join('');
+  return`<details${s===c.s?' open':''}><summary>${esc(sec.name)} <small>${d}/${n}</small></summary><div class="paras">${dots}</div></details>`}).join('')}
+
+/* ---- copy & cloze ---- */
+function stageType(){const c=S.cur,pp=P(),st=$('#stage');const cloze=S.mode==='cloze';
+  if(c.i>=pp.length){paraDone();return}
+  const raw=pp[c.i],t=tgt(raw);const mk=cloze?clozeMask(t,hash(t)):{m:new Set(),first:new Set()};
+  TY={target:t,raw,mask:mk.m,first:mk.first,typed:'',keys:0,errs:0,t0:0,last:0};
+  st.innerHTML=`<div class="sheet"><p class="ctx">${pp.slice(0,c.i).map((s,i)=>`<span class="sn selectable" data-i="${i}">${esc(s)}</span>`).join(' ')}</p>
+   <div class="typearea" id="ta"><div class="tline" id="tline"></div><textarea class="hidin" id="inp" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false" aria-label="여기에 문장을 입력하세요"></textarea></div>
+   <div class="focushint">${cloze?'파란 밑줄 칸의 단어를 떠올려 전체 문장을 입력하세요.':'위 영문을 그대로 타이핑해 보세요.'} 클릭하면 입력을 시작합니다.</div>
+   ${pp.length-c.i-1>0?`<div class="after">이 문단에 ${pp.length-c.i-1}개 문장이 더 있습니다</div>`:''}</div>
+   <div class="metrics"><div><small>정확도</small><b id="mAcc">100%</b></div><div><small>오타</small><b id="mWpm">0</b></div><div><small>입력한 글자</small><b id="mChars">0/${t.length}</b></div><div><small>문장 진행률</small><b id="mProg">0%</b><div class="pbar"><i id="mBar" style="width:0"></i></div></div></div>
+   <div class="tools"><div class="row"><button class="btn sm" id="bPrev">← 이전</button><button class="btn sm" id="bRe">다시 <span class="kbd">Esc</span></button><button class="btn sm" id="bNext">건너뛰기 <span class="kbd">Tab</span></button></div>
+   <div class="row"><label class="tog"><input type="checkbox" id="oCite"${S.opts.skipCite?' checked':''}>인용 괄호 생략</label>${cloze?`<label class="tog"><input type="checkbox" id="oHint"${S.opts.hint?' checked':''}>첫 글자 힌트</label>`:''}</div></div>
+   <div class="notes" id="notes"></div>`;
+  const inp=$('#inp'),ta=$('#ta');paintLine();
+  inp.addEventListener('focus',()=>ta.classList.add('focus'));inp.addEventListener('blur',()=>ta.classList.remove('focus'));
+  inp.addEventListener('paste',e=>e.preventDefault());inp.addEventListener('drop',e=>e.preventDefault());
+  inp.addEventListener('keydown',e=>{if(e.key==='Enter')e.preventDefault();else if(e.key==='Escape'){e.preventDefault();restart()}else if(e.key==='Tab'){e.preventDefault();skip(1)}});
+  inp.addEventListener('input',onType);
+  $('#bPrev').onclick=()=>skip(-1);$('#bNext').onclick=()=>skip(1);$('#bRe').onclick=restart;
+  $('#oCite').onchange=e=>{S.opts.skipCite=e.target.checked;saveOpts();stageType()};
+  if($('#oHint'))$('#oHint').onchange=e=>{S.opts.hint=e.target.checked;saveOpts();paintLine();inp.focus()};
+  if(S.view==='practice'&&document.activeElement!==inp&&!matchMedia('(pointer:coarse)').matches)inp.focus({preventScroll:true});
+  showNotes()}
+function restart(){TY.typed='';TY.keys=0;TY.errs=0;TY.t0=0;$('#inp').value='';paintLine();paintMetrics();$('#inp').focus()}
+function skip(d){const c=S.cur,n=P().length;if(d<0){if(c.i>0)setPos(c.s,c.p,c.i-1);else{const pr=prevPara();if(pr)setPos(pr[0],pr[1],0)}}else{if(c.i+1<n)setPos(c.s,c.p,c.i+1);else setPos(c.s,c.p,n)}}
+function onType(){const inp=$('#inp');let v=inp.value.replace(/\n/g,'');const T=TY,now=performance.now();if(!T.t0)T.t0=now;if(T.last&&now-T.last<10000)addActive(now-T.last);T.last=now;
+  if(v.length>T.typed.length&&v.startsWith(T.typed)){let nv=T.typed;for(const ch of v.slice(T.typed.length)){const k=nv.length;if(k>=T.target.length)break;T.keys++;
+      if(ch===' '&&T.target[k]!==' '&&k>0&&nv[k-1]!==' '){const j=T.target.indexOf(' ',k);T.errs++;if(j>0){nv+='⁠'.repeat(j-k)+' ';continue}}
+      if(!eq(ch,T.target[k]))T.errs++;nv+=ch}v=nv}
+  if(v.length>T.target.length)v=v.slice(0,T.target.length);if(inp.value!==v)inp.value=v;T.typed=v;paintLine();paintMetrics();
+  if(v.length===T.target.length)finishSentence()}
+function paintLine(){const T=TY,t=T.target,ty=T.typed;const ch=k=>{const c=t[k];let cls,d=c;
+  if(k<ty.length){cls=eq(ty[k],c)?'ok':'x'}else if(T.mask.has(k)){cls='m';d=(S.opts.hint&&T.first.has(k))?c:'_'}else cls='p';
+  if(k===ty.length)cls+=' cur';return`<span class="${cls}">${esc(d)}</span>`};
+  let h='',k=0;while(k<t.length){if(t[k]===' '){h+=ch(k);k++;continue}let w='';while(k<t.length&&t[k]!==' '){w+=ch(k);k++}h+='<span class="w">'+w+'</span>'}
+  $('#tline').innerHTML=h}
+function stat(){const T=TY;const acc=T.keys?Math.max(0,Math.round((T.keys-T.errs)/T.keys*100)):100;let ok=0;for(let k=0;k<T.typed.length;k++)if(eq(T.typed[k],T.target[k]))ok++;const min=T.t0?(performance.now()-T.t0)/60000:0;return{acc,wpm:min>0.02?Math.round(ok/5/min):0}}
+function paintMetrics(){const T=TY,s=stat();$('#mAcc').textContent=s.acc+'%';$('#mWpm').textContent=T.errs;$('#mChars').textContent=T.typed.length+'/'+T.target.length;const pr=Math.round(T.typed.length/T.target.length*100);$('#mProg').textContent=pr+'%';$('#mBar').style.width=pr+'%'}
+function finishSentence(){const c=S.cur,T=TY,s=stat();c.prog.done[key(c.s,c.p,c.i)]=1;const d=day();d.chars+=T.target.length;d.sents++;
+  c.para=c.para||{keys:0,errs:0,wpm:[]};c.para.keys+=T.keys;c.para.errs+=T.errs;c.para.wpm.push(s.wpm);
+  const n=P().length;c.i++;c.prog.at=[c.s,c.p,c.i];if(c.i>=n){d.paras++;const total=countS(c.paper);if(Object.keys(c.prog.done).length>=total&&!S.stats.done.includes(c.pid)){S.stats.done.push(c.pid);toast('논문 한 편을 끝까지 필사했습니다!')}}
+  saveProg();saveStats();$('#inp').disabled=true;setTimeout(()=>{if(S.view==='practice'&&S.cur===c)renderPractice()},260)}
+async function showNotes(){const c=S.cur;if(!c.i)return;const ana=await getAna(c.pid,c.s);const a=ana.p[c.p];const box=$('#notes');if(!box)return;
+  if(!a){if(AI&&c.i>0)box.innerHTML='';return}
+  box.innerHTML='<h3>방금 쓴 문장 노트</h3>'+P().slice(0,c.i).map((s,i)=>{const x=a.sentences[i]||{};return`<div class="nitem"><span class="mv">${i+1}. ${esc(MOVE_KO[x.move]||'')} · ${esc(x.move||'')}</span> — ${esc(x.role_ko||'')}${x.note_ko?`<div class="note">${esc(x.note_ko)}</div>`:''}</div>`}).reverse().slice(0,3).join('')}
+function paraDone(){const c=S.cur,st=$('#stage'),pp=P();const pa=c.para;c.para=null;const acc=pa&&pa.keys?Math.round((pa.keys-pa.errs)/pa.keys*100):null;const nx=nextPara();if(pp.some((_,i)=>c.prog.done[key(c.s,c.p,i)]))schedRewrite(c);
+  const rs=pp.map((_,i)=>c.prog.recall[key(c.s,c.p,i)]).filter(Boolean);const rsc=rs.length?Math.round(rs.reduce((a,x)=>a+x.score,0)/rs.length):null;
+  st.innerHTML=`<div class="sheet"><p class="ctx" style="color:var(--ink);font-size:18px">${pp.map((s,i)=>`<span class="sn selectable" data-i="${i}">${esc(s)}</span>`).join(' ')}</p></div>
+  <div class="done-panel"><h3>문단 완료${S.mode==='recall'&&rsc!=null?` · 인출 일치율 평균 ${rsc}%`:acc!=null?` · 타자 정확도 ${acc}%`:''}</h3><p class="note" style="margin:0 0 12px">마음에 드는 표현은 위 문단에서 드래그해 표현집에 저장하세요. 이 문단은 <b>내일 '원문 없이 재작성'</b> 과제로 다시 나옵니다. 지금은 논리 구조를 살펴보거나 내 연구에 적용해 보세요.</p>
+  <div class="row"><button class="btn pri" id="dNext"${nx?'':' disabled'}>다음 문단 →</button><button class="btn" data-go="logic">논리 분석</button><button class="btn" data-go="order">순서 맞추기</button><button class="btn" data-go="recon">재구성</button><button class="btn" data-go="transfer">내 연구로 쓰기</button><button class="btn ghost" id="dAgain">이 문단 다시</button></div></div>`;
+  $('#dNext').onclick=()=>{if(nx)setPos(nx[0],nx[1],0)};$('#dAgain').onclick=()=>setPos(c.s,c.p,0);
+  $$('[data-go]').forEach(b=>b.onclick=()=>{S.mode=b.dataset.go;LS.set('mode',S.mode);c.i=0;renderPractice()})}
+
+/* ---- recall: read · hide · write · compare ---- */
+const WRE=/[A-Za-z0-9][A-Za-z0-9'’.%-]*[A-Za-z0-9%]|[A-Za-z0-9]/g;
+function diffHTML(t,u){const A=words(t),B=words(u);const{ma,mb}=lcs(A.map(x=>x.toLowerCase()),B.map(x=>x.toLowerCase()));const score=A.length?Math.round(ma.size/A.length*100):0;
+  let k=0;const o=t.replace(WRE,w=>{const i=k++;return ma.has(i)?w:'\u0001'+w+'\u0002'});let j=0;const m=u.replace(WRE,w=>{const i=j++;return mb.has(i)?w:'\u0003'+w+'\u0004'});
+  const f=s=>esc(s).replace(/\u0001/g,'<mark>').replace(/\u0002/g,'</mark>').replace(/\u0003/g,'<del>').replace(/\u0004/g,'</del>');return{score,orig:f(o),mine:f(m)}}
+const KBD='<span class="kbd" style="color:inherit;border-color:currentColor;opacity:.7">Enter</span>';
+function stageRecall(){const c=S.cur,pp=P(),st=$('#stage');if(c.i>=pp.length){paraDone();return}
+  const raw=pp[c.i],t=tgt(raw),k=key(c.s,c.p,c.i);
+  if(c.rk!==k){c.rk=k;c.rph=(S.opts.predict&&c.i>0)?'predict':'read';c.peek=0;c.rtxt='';if(!c.pred||c.pred.k!==k)c.pred=null}
+  const ph=c.rph,si=ph==='result'?2:ph==='write'?1:0;let body='';
+  if(ph==='predict')body=`<div class="phase">다음 문장 예측 <span class="note">— 앞 문장을 읽고, 다음 문장이 할 역할과 내용을 먼저 직접 써 보세요.</span></div>
+    <select id="pMove" style="max-width:360px;margin:6px 0 10px" aria-label="예측한 역할">${moveOpts(c.pred?.move||'')}</select>
+    <textarea id="pIn" rows="3" spellcheck="false" placeholder="예: However, it remains unclear whether …">${esc(c.pred?.text||'')}</textarea>
+    <div class="row" style="margin-top:10px"><button class="btn pri" id="pGo">원문 보기</button><button class="btn ghost" id="pSkip">이번엔 건너뛰기</button></div>`;
+  else if(ph==='read')body=`<div class="phase">① 읽기 <span class="note">— 의미와 표현 구조를 충분히 이해한 뒤 가리세요. 단어 하나하나보다 의미 덩어리로 기억해 보세요.</span></div>
+    ${c.pred?`<div class="prole" style="margin:8px 0"><b>내 예측</b> ${esc(MOVE_KO[c.pred.move]||'')}${c.pred.text?' — '+esc(c.pred.text):''}</div>`:''}
+    <div class="tline selectable" data-i="${c.i}" style="color:var(--ink)">${esc(t)}</div>
+    <div class="row" style="margin-top:14px"><button class="btn pri" id="rcHide">원문 가리고 쓰기 ${KBD}</button>${c.peek?`<span class="note">다시 본 횟수 ${c.peek}</span>`:''}</div>`;
+  else if(ph==='write'){const hint=S.opts.rhint?t.split(' ').map(w=>{const f=w.search(/[A-Za-z]/);return w.replace(/[A-Za-z]/g,(ch,ix)=>ix===f?ch:'·')}).join(' '):'';
+    body=`<div class="phase">② 가리고 쓰기 <span class="note">— 기억에서 꺼내 쓰세요. 단어 ${words(t).length}개.</span></div>
+    ${hint?`<div class="tline" style="color:var(--mute);font-size:19px;margin-bottom:10px">${esc(hint)}</div>`:'<div class="hidden-bar" aria-hidden="true"></div>'}
+    <textarea id="rcIn" rows="4" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="기억한 문장" placeholder="원문을 떠올려 입력하고 Enter">${esc(c.rtxt)}</textarea>
+    <div class="row" style="margin-top:10px"><button class="btn pri" id="rcCheck">비교하기 ${KBD}</button><button class="btn" id="rcPeek">원문 다시 보기</button><label class="tog"><input type="checkbox" id="rcHint"${S.opts.rhint?' checked':''}>첫 글자 힌트</label></div>`}
+  else{const d=diffHTML(t,c.rtxt);body=`<div class="phase">③ 비교 · 원문 단어 일치율 <b style="color:var(--blue)">${d.score}%</b>${c.peek?` <span class="note">(다시 본 횟수 ${c.peek})</span>`:''}</div>
+    <p class="note" style="margin-top:0">빠뜨린 원문 단어는 붉게, 원문에 없는 내 단어는 취소선으로 표시됩니다. 같은 뜻의 다른 표현이면 괜찮습니다. 놓친 표현은 드래그해 표현집에 저장하세요.</p>
+    <div class="diff selectable" data-i="${c.i}"><b class="note">원문</b><br>${d.orig}</div><div class="diff" style="margin-top:8px"><b class="note">내 문장</b><br>${d.mine}</div>
+    <div class="row" style="margin-top:14px"><button class="btn pri" id="rcNext">다음 문장 → ${KBD}</button><button class="btn" id="rcAgain">다시 쓰기</button></div>`}
+  st.innerHTML=`<div class="sheet"><p class="ctx">${pp.slice(0,c.i).map((s,i)=>`<span class="sn selectable" data-i="${i}">${esc(s)}</span>`).join(' ')}</p>
+   <div class="steps">${['읽기','가리고 쓰기','비교'].map((x,n)=>`<span class="${n===si?'on':n<si?'ok':''}">${n+1}. ${x}</span>`).join('')}</div>${body}
+   ${pp.length-c.i-1>0?`<div class="after">이 문단에 ${pp.length-c.i-1}개 문장이 더 있습니다</div>`:''}</div>
+   <div class="tools" style="margin-top:12px"><div class="row"><button class="btn sm" id="bPrev">← 이전</button><button class="btn sm" id="bNext">건너뛰기</button></div><div class="row"><label class="tog"><input type="checkbox" id="oPred"${S.opts.predict?' checked':''}>다음 문장 먼저 예측하기</label><label class="tog"><input type="checkbox" id="oCite"${S.opts.skipCite?' checked':''}>인용 괄호 생략</label></div></div><div class="notes" id="notes"></div>`;
+  const go=p=>{c.rph=p;stageRecall()};
+  $('#bPrev').onclick=()=>skip(-1);$('#bNext').onclick=()=>skip(1);
+  $('#oPred').onchange=e=>{S.opts.predict=e.target.checked;saveOpts();c.rk=null;stageRecall()};
+  $('#oCite').onchange=e=>{S.opts.skipCite=e.target.checked;saveOpts();c.rk=null;stageRecall()};
+  const fx=id=>{const e=$(id);if(e&&S.view==='practice'){e.focus({preventScroll:true});if(e.tagName==='TEXTAREA')e.setSelectionRange(e.value.length,e.value.length)}};
+  if(ph==='predict'){$('#pGo').onclick=()=>{const m=$('#pMove').value,tx=$('#pIn').value.trim();c.pred={k,move:m,text:tx};if(m||tx)bump('first');go('read')};$('#pSkip').onclick=()=>go('read');fx('#pIn')}
+  else if(ph==='read'){$('#rcHide').onclick=()=>go('write');fx('#rcHide')}
+  else if(ph==='write'){const inp=$('#rcIn');inp.oninput=()=>c.rtxt=inp.value;inp.addEventListener('paste',e=>e.preventDefault());
+    const check=()=>{c.rtxt=inp.value;if(!c.rtxt.trim()){toast('기억나는 만큼이라도 먼저 써 보세요.');return}const d=diffHTML(t,c.rtxt);c.prog.recall[k]={score:d.score,peek:c.peek,d:today()};c.prog.done[k]=1;bump('recall');day().chars+=t.length;saveProg();go('result')};
+    inp.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();check()}};$('#rcCheck').onclick=check;
+    $('#rcPeek').onclick=()=>{c.rtxt=inp.value;c.peek++;go('read')};$('#rcHint').onchange=e=>{c.rtxt=inp.value;S.opts.rhint=e.target.checked;saveOpts();stageRecall()};fx('#rcIn')}
+  else{$('#rcAgain').onclick=()=>{c.rtxt='';go('write')};$('#rcNext').onclick=()=>{c.i++;c.prog.at=[c.s,c.p,c.i];if(c.i>=pp.length)day().paras++;saveProg();renderPractice()};fx('#rcNext')}
+  showNotes()}
+
+/* ---- reconstruction ---- */
+const words=s=>(s.match(/[A-Za-z0-9][A-Za-z0-9'’.%-]*[A-Za-z0-9%]|[A-Za-z0-9]/g)||[]);
+function lcs(a,b){const n=a.length,m=b.length,dp=Array.from({length:n+1},()=>new Uint16Array(m+1));for(let i=n-1;i>=0;i--)for(let j=m-1;j>=0;j--)dp[i][j]=a[i]===b[j]?dp[i+1][j+1]+1:Math.max(dp[i+1][j],dp[i][j+1]);
+  const ma=new Set(),mb=new Set();let i=0,j=0;while(i<n&&j<m){if(a[i]===b[j]){ma.add(i);mb.add(j);i++;j++}else if(dp[i+1][j]>=dp[i][j+1])i++;else j++}return{ma,mb}}
+async function stageRecon(){const c=S.cur,pp=P(),st=$('#stage');if(c.i>=pp.length)c.i=0;const raw=pp[c.i],t=tgt(raw);const ana=await getAna(c.pid,c.s);const a=ana.p[c.p];const g=a&&a.sentences[c.i]&&a.sentences[c.i].gloss_ko;
+  const kws=[...new Set(words(t).filter(w=>w.length>=5&&!STOP.has(w.toLowerCase())))];const r=rng(hash(t));kws.sort(()=>r()-.5);
+  const draft=(c.prog.rec[key(c.s,c.p,c.i)]||{}).text||'';
+  st.innerHTML=`<div class="sheet"><div class="loc" style="margin-bottom:10px"><span>문장 ${c.i+1}/${pp.length}</span></div>
+   ${g?`<div class="gloss">${esc(g)}</div>`:`<div class="gloss note">${AI?'한국어 의미를 불러오면 의미만 보고 영어 문장을 다시 쓸 수 있습니다.':'핵심어를 보고 원문의 내용을 영어 문장으로 다시 써 보세요.'} ${AI?'<button class="btn sm" id="rGloss">한국어 의미 불러오기</button>':''}</div>`}
+   <details${g?'':' open'}><summary class="note" style="cursor:pointer">핵심어 힌트</summary><div class="kw">${kws.map(w=>`<span class="chip">${esc(w)}</span>`).join('')}</div></details>
+   <label class="f" style="margin-top:10px">내 문장<textarea id="rIn" rows="4" spellcheck="false" placeholder="원문을 보지 않고 학술적인 영어 문장으로 써 보세요.">${esc(draft)}</textarea></label>
+   <div class="row" style="margin-top:12px"><button class="btn pri" id="rCheck">원문과 비교</button>${AI?'<button class="btn" id="rAI">AI 피드백</button>':''}<button class="btn ghost" id="rPrev">← 이전 문장</button><button class="btn ghost" id="rNext">다음 문장 →</button></div>
+   <div id="rOut"></div><div class="stream" id="rFb" hidden></div></div>`;
+  if($('#rGloss'))$('#rGloss').onclick=async e=>{e.target.disabled=true;e.target.textContent='분석 중…';try{await analyzePara();stageRecon()}catch(err){aiErr(err);e.target.disabled=false;e.target.textContent='한국어 의미 불러오기'}};
+  $('#rIn').oninput=e=>{c.prog.rec[key(c.s,c.p,c.i)]={...(c.prog.rec[key(c.s,c.p,c.i)]||{}),text:e.target.value};saveProg()};
+  $('#rPrev').onclick=()=>{if(c.i>0){c.i--;stageRecon()}};$('#rNext').onclick=()=>{if(c.i+1<pp.length){c.i++;stageRecon()}else{const nx=nextPara();if(nx){c.s=nx[0];c.p=nx[1];c.i=0;renderPractice()}}};
+  $('#rCheck').onclick=()=>{const u=$('#rIn').value;if(!u.trim()){toast('먼저 문장을 써 보세요.');return}const A=words(t),B=words(u);const{ma,mb}=lcs(A.map(x=>x.toLowerCase()),B.map(x=>x.toLowerCase()));const score=Math.round(ma.size/A.length*100);
+    let k=0;const orig=t.replace(/[A-Za-z0-9][A-Za-z0-9'’.%-]*[A-Za-z0-9%]|[A-Za-z0-9]/g,w=>{const i=k++;return ma.has(i)?w:'\u0001'+w+'\u0002'});
+    let j=0;const mine=u.replace(/[A-Za-z0-9][A-Za-z0-9'’.%-]*[A-Za-z0-9%]|[A-Za-z0-9]/g,w=>{const i=j++;return mb.has(i)?w:'\u0003'+w+'\u0004'});
+    const fmt=s=>esc(s).replace(/\u0001/g,'<mark>').replace(/\u0002/g,'</mark>').replace(/\u0003/g,'<del>').replace(/\u0004/g,'</del>');
+    c.prog.rec[key(c.s,c.p,c.i)]={text:u,score};saveProg();
+    $('#rOut').innerHTML=`<div style="margin-top:16px"><h3>원문 단어 일치 ${score}%</h3><p class="note">원문에서 빠진 단어는 붉게, 원문에 없는 내 단어는 회색 취소선으로 표시됩니다. 일치율이 낮아도 자연스러운 다른 표현이면 괜찮습니다.</p>
+    <div class="diff selectable" data-i="${c.i}"><b class="note">원문</b><br>${fmt(orig)}</div><div class="diff" style="margin-top:8px"><b class="note">내 문장</b><br>${fmt(mine)}</div></div>`};
+  if($('#rAI'))$('#rAI').onclick=async e=>{const u=$('#rIn').value;if(!u.trim()){toast('먼저 문장을 써 보세요.');return}e.target.disabled=true;
+    try{await aiStream(`You are a supportive academic writing tutor for a Korean psychology graduate student. The student read the meaning of a sentence from a published paper and tried to write it in English without looking.
+Original sentence: "${raw}"
+Student's sentence: "${u}"
+Reply in Korean, under 180 words, plain text without markdown headings. Cover: (1) whether the meaning is preserved, (2) grammar or word-choice problems, (3) one or two academic expressions from the original worth adopting and why they work. Do not write a new version of the whole sentence; quote only short fragments.`,$('#rFb'))}catch(err){aiErr(err)}e.target.disabled=false}}
+
+/* ---- reorder ---- */
+function stageOrder(){const c=S.cur,pp=P().map(tgt),st=$('#stage');
+  if(pp.length<2){st.innerHTML=`<div class="card empty">이 문단은 문장이 하나뿐이라 순서 맞추기를 할 수 없습니다.</div>`;return}
+  const r=rng(hash(pp.join('|'))+(c.shuf||0));let idx=pp.map((_,i)=>i);for(let t=0;t<9;t++){idx.sort(()=>r()-.5);if(idx.some((v,i)=>v!==i))break}
+  let pick=[];const draw=(checked)=>{st.innerHTML=`<div class="sheet"><p class="note" style="margin-top:0">섞인 문장을 논리적인 순서대로 클릭하세요. 연결어, 지시어(this, these), 일반→구체의 흐름이 단서입니다.</p>
+   <h3>섞인 문장</h3><div class="olist">${idx.map((o,n)=>`<button class="oitem${pick.includes(o)?' used':''}" data-o="${o}"${pick.includes(o)||checked?' disabled':''}><span class="k">${String.fromCharCode(65+n)}</span><span>${esc(pp[o])}</span></button>`).join('')}</div>
+   <h3>내가 고른 순서</h3><div class="olist">${pick.length?pick.map((o,n)=>`<button class="oitem${checked?(o===n?' right':' wrong'):''}" data-u="${n}"${checked?' disabled':''}><span class="k">${n+1}</span><span>${esc(pp[o])}</span></button>`).join(''):'<p class="note">아직 고른 문장이 없습니다.</p>'}</div>
+   <div class="row"><button class="btn pri" id="oChk"${pick.length===pp.length&&!checked?'':' disabled'}>정답 확인</button><button class="btn" id="oRe">다시 섞기</button></div>
+   ${checked?`<p><b>${pick.filter((o,n)=>o===n).length}/${pp.length}</b> 문장이 제자리에 있습니다.${pick.every((o,n)=>o===n)?' 완벽합니다!':' 붉은 테두리 문장의 위치를 다시 생각해 보세요.'}</p>`:''}</div>`;
+   $$('[data-o]').forEach(b=>b.onclick=()=>{pick.push(+b.dataset.o);draw()});$$('[data-u]').forEach(b=>b.onclick=()=>{pick.splice(+b.dataset.u,1);draw()});
+   $('#oChk').onclick=()=>{c.prog.order[c.s+'.'+c.p]=pick.filter((o,n)=>o===n).length/pp.length;saveProg();draw(true)};$('#oRe').onclick=()=>{c.shuf=(c.shuf||0)+1;stageOrder()}};draw()}
+
+/* ---- logic ---- */
+async function stageLogic(){const c=S.cur,pp=P(),st=$('#stage');const ana=await getAna(c.pid,c.s);const a=ana.p[c.p];const show=!!(a&&c.showAna);
+  const lab=i=>c.prog.labels[key(c.s,c.p,i)]||'';let agree=0;
+  st.innerHTML=`<div class="sheet"><p class="note" style="margin-top:0">먼저 각 문장이 문단 안에서 하는 역할을 스스로 골라 보세요. 그다음 AI 분석과 비교하면 '알아차림(noticing)'이 훨씬 잘 일어납니다.</p>
+   ${show&&a.paragraph?`<div class="prole"><b>문단의 역할 · ${esc(a.paragraph.role||'')}</b><br>${esc(a.paragraph.role_ko||'')}</div>`:''}
+   ${pp.map((s,i)=>{const x=show?(a.sentences[i]||{}):null;const m=x&&lab(i)&&x.move===lab(i);if(m)agree++;return`<div class="lrow"><span class="n">${i+1}</span><div><div class="st selectable" data-i="${i}">${esc(s)}</div>
+     ${x?`<div class="ai"><span class="mv">${esc(MOVE_KO[x.move]||'')} · ${esc(x.move||'')}</span> ${lab(i)?(m?'<span class="match">✓ 내 판단과 일치</span>':'<span class="miss">내 판단과 다름</span>'):''}<br>${esc(x.role_ko||'')}${x.note_ko?`<div class="note" style="margin-top:4px">${esc(x.note_ko)}</div>`:''}${x.frame?`<div style="margin-top:4px;font:italic 15px/1.5 var(--serif)">${esc(x.frame)}</div>`:''}</div>`:''}</div>
+     <select data-l="${i}" aria-label="문장 ${i+1}의 역할">${moveOpts(lab(i))}</select></div>`}).join('')}
+   <label class="f" style="margin-top:14px">자기 설명 — 이 문단은 왜 이 순서로 쓰였을까요? 저자의 논증 전략을 내 말로 설명해 보세요.<textarea id="lExp" rows="3" placeholder="예: 확립된 관계를 먼저 인정한 뒤, 아직 검증되지 않은 조건을 제시해 연구의 필요성을 만든다.">${esc(c.prog.explain[c.s+'.'+c.p]||'')}</textarea></label>
+   <div class="row" style="margin-top:14px">${AI||a?`<button class="btn pri" id="lAna">${a?(show?'AI 분석 숨기기':'AI 분석과 비교'):'AI 분석과 비교'}</button>`:''}${AI&&a?'<button class="btn ghost" id="lRe">다시 분석</button>':''}${AI?'<button class="btn" id="lSec">섹션 흐름 보기</button>':''}</div>
+   ${show?`<p><b>${agree}/${pp.length}</b> 문장에서 내 판단과 AI 분석이 일치했습니다.</p>`:''}
+   <div id="lSecOut">${ana.sec?secHTML(ana.sec):''}</div>${!AI&&!a?'<p class="note">AI 분석은 Claude 안에서 이 페이지를 열면 사용할 수 있습니다.</p>':''}</div>`;
+  $$('[data-l]').forEach(s=>s.onchange=()=>{const i=+s.dataset.l;c.prog.labels[key(c.s,c.p,i)]=s.value;saveProg();if(s.value)upMove({id:key(c.s,c.p,i)+'@'+c.pid,pid:c.pid,pt:c.paper.title,j:c.paper.journal||'',sec:c.paper.sections[c.s].name,move:s.value,text:pp[i],frame:''},false)});
+  let expB=false;$('#lExp').oninput=e=>{c.prog.explain[c.s+'.'+c.p]=e.target.value;saveProg();if(!expB&&e.target.value.length>20){expB=true;bump('explain')}};
+  if($('#lAna'))$('#lAna').onclick=async e=>{if(a){c.showAna=!show;stageLogic();return}e.target.disabled=true;e.target.textContent='분석 중…';try{await analyzePara();c.showAna=true;stageLogic()}catch(err){aiErr(err);e.target.disabled=false;e.target.textContent='AI 분석과 비교'}};
+  if($('#lRe'))$('#lRe').onclick=async e=>{e.target.disabled=true;try{await analyzePara(true);c.showAna=true;stageLogic()}catch(err){aiErr(err);e.target.disabled=false}};
+  if($('#lSec'))$('#lSec').onclick=async e=>{e.target.disabled=true;e.target.textContent='섹션 분석 중…';try{const r=await analyzeSection();$('#lSecOut').innerHTML=secHTML(r)}catch(err){aiErr(err)}e.target.disabled=false;e.target.textContent='섹션 흐름 보기'}}
+function secHTML(r){const c=S.cur;return`<div style="margin-top:20px"><h3>${esc(c.paper.sections[c.s].name)} 섹션의 흐름</h3><p style="margin:4px 0 8px">${esc(r.flow_ko||'')}</p><div class="sflow">${(r.paragraphs||[]).map((p,i)=>`<div><b>P${i+1}</b><span>${i===c.p?'<b style="color:var(--ink)">지금 문단 · </b>':''}${esc(p.role||'')} — ${esc(p.role_ko||'')}</span></div>`).join('')}</div></div>`}
+
+/* ---- transfer ---- */
+async function stageTransfer(){const c=S.cur,pp=P(),st=$('#stage');const ana=await getAna(c.pid,c.s);const a=ana.p[c.p];const k=c.s+'.'+c.p;
+  const tr=c.prog.tr[k]||(c.prog.tr[k]={step:0,max:0,first:c.prog.drafts[k]||'',stuck:'',noticed:'',revised:''});const step=tr.step||0;
+  const mv=i=>(a&&a.sentences[i]&&a.sentences[i].move)||c.prog.labels[key(c.s,c.p,i)]||'';const hasMv=pp.some((_,i)=>mv(i));
+  const skel=fr=>`<div class="skel">${pp.map((s,i)=>{const m=mv(i),x=a&&a.sentences[i]||{};return`<div><b>${i+1}. ${esc(MOVE_KO[m]||'역할 미지정')}</b>${m?` <span class="note">${esc(m)}</span>`:''}${fr&&x.frame?`<em>${esc(x.frame)}</em>`:''}</div>`}).join('')}</div>`;
+  const model=`<p class="ctx" style="color:var(--ink);margin:0">${pp.map((s,i)=>`<span class="sn selectable" data-i="${i}">${esc(s)}</span>`).join(' ')}</p>`;
+  const stepper=`<div class="row" style="gap:6px;margin-bottom:14px">${['먼저 쓰기','모범 문단과 비교','고쳐 쓰기'].map((x,n)=>`<button class="chip${n===step?' on':''}" data-st="${n}"${n>(tr.max||0)?' disabled':''} style="min-height:34px">${n+1}. ${x}</button>`).join('')}</div>`;
+  const topic=`<label class="f">내 연구 주제 (한 줄)<input type="text" id="tTopic" value="${esc(S.stats.topic||'')}" placeholder="예: 성인 애착 불안과 연애 만족도의 관계"></label>`;
+  let body;
+  if(step===0)body=`<p class="note" style="margin-top:0">모범 문단을 보기 <b>전에</b> 같은 역할의 문단을 내 연구로 먼저 써 보세요. 쓰다가 막힌 지점이 모범 문단에서 무엇을 배울지 정해 줍니다.</p>${topic}
+   <h3 style="margin-top:16px">이 문단이 해야 할 일</h3>${a&&a.paragraph?`<div class="prole">${esc(a.paragraph.role_ko||a.paragraph.role||'')}</div>`:''}
+   ${hasMv?skel(false):`<p class="note">${esc(c.paper.sections[c.s].name)} 섹션의 ${c.p+1}번째 문단입니다. 문장별 역할을 알면 쓰기가 쉬워집니다.</p>${AI?'<button class="btn sm" id="tAna">AI로 문단 역할만 불러오기</button>':'<p class="note">논리 모드에서 문장 역할을 먼저 골라 두면 여기에 골격이 나타납니다.</p>'}`}
+   <label class="f" style="margin-top:14px">내 문단 (초고)<textarea id="tFirst" rows="8" spellcheck="true" placeholder="완벽하지 않아도 됩니다. 영어로 끝까지 써 보세요.">${esc(tr.first)}</textarea></label>
+   <label class="f" style="margin-top:10px">쓰다가 막힌 표현이나 생각 (한국어 메모)<textarea id="tStuck" rows="2" placeholder="예: '아직 밝혀지지 않았다'를 어떻게 자연스럽게 쓰지?">${esc(tr.stuck)}</textarea></label>
+   <div class="row" style="justify-content:space-between;margin-top:10px"><span class="note" id="tCount"></span><button class="btn pri" id="tGo1">다 썼어요 → 모범 문단 보기</button></div>`;
+  else if(step===1)body=`<p class="note" style="margin-top:0">내 초고와 모범 문단을 나란히 보세요. 특히 내가 막혔던 부분을 저자는 어떻게 해결했는지 찾아보세요. 배울 표현은 드래그해 표현집에 저장할 수 있습니다.</p>
+   <div class="cols2"><div><h3>내가 먼저 쓴 글</h3><div class="mine">${esc(tr.first)}</div>${tr.stuck?`<p class="note"><b>막힌 부분:</b> ${esc(tr.stuck)}</p>`:''}</div><div><h3>모범 문단</h3>${model}${hasMv?'<h3 style="margin-top:14px">골격</h3>'+skel(true):''}</div></div>
+   <label class="f" style="margin-top:16px">새로 발견한 표현·구조 (내가 쓰지 못했던 것)<textarea id="tNot" rows="3">${esc(tr.noticed)}</textarea></label>
+   <div class="row" style="margin-top:10px"><button class="btn pri" id="tGo2">고쳐 쓰기 →</button></div>`;
+  else body=`<p class="note" style="margin-top:0">비교에서 발견한 것을 반영해 내 초고를 고쳐 쓰세요. 모범 문단을 복사하지 말고, 같은 원리를 내 연구에 적용하는 것이 목표입니다.</p>${topic}
+   ${tr.noticed?`<div class="prole" style="margin-top:12px"><b>내가 발견한 것</b><br>${esc(tr.noticed)}</div>`:''}
+   <details style="margin:12px 0"><summary class="note" style="cursor:pointer">골격과 문장 틀 보기</summary>${skel(true)}${AI&&!a?'<button class="btn sm" id="tAna">AI로 문장 틀(frame) 뽑기</button>':''}</details>
+   <details style="margin:0 0 12px"><summary class="note" style="cursor:pointer">처음 쓴 초고 보기</summary><div class="mine" style="margin-top:8px">${esc(tr.first)}</div></details>
+   <label class="f">고쳐 쓴 문단<textarea id="tRev" rows="9" spellcheck="true">${esc(tr.revised||tr.first)}</textarea></label>
+   <div class="row" style="justify-content:space-between;margin-top:10px"><span class="note" id="tCount"></span><div class="row">${AI?'<button class="btn" id="tAI">AI 코멘트 받기</button>':''}<button class="btn" id="tCopy">복사</button><button class="btn pri" id="tDone">${tr.done?'다시 완료로 기록':'완료'}</button></div></div>
+   <div class="stream" id="tFb" hidden></div>`;
+  st.innerHTML=`<div class="sheet">${stepper}${body}</div>`;
+  const sv=()=>{c.prog.drafts[k]=tr.revised||tr.first;saveProg()};const area=$('#tFirst')||$('#tRev');
+  const cnt=()=>{if(area&&$('#tCount'))$('#tCount').textContent=`${words(area.value).length}단어 · 원문 ${words(pp.join(' ')).length}단어 · 자동 저장`};cnt();
+  $$('[data-st]').forEach(b=>b.onclick=()=>{tr.step=+b.dataset.st;sv();stageTransfer()});
+  if($('#tTopic'))$('#tTopic').oninput=e=>{S.stats.topic=e.target.value;saveStats()};
+  if($('#tFirst'))$('#tFirst').oninput=e=>{tr.first=e.target.value;sv();cnt()};if($('#tStuck'))$('#tStuck').oninput=e=>{tr.stuck=e.target.value;sv()};
+  if($('#tNot'))$('#tNot').oninput=e=>{tr.noticed=e.target.value;sv()};if($('#tRev'))$('#tRev').oninput=e=>{tr.revised=e.target.value;sv();cnt()};
+  if($('#tGo1'))$('#tGo1').onclick=()=>{if(words(tr.first).length<10){toast('모범 문단을 보기 전에 몇 문장이라도 먼저 써 보세요.');return}tr.step=1;tr.max=Math.max(tr.max||0,1);bump('first');sv();stageTransfer()};
+  if($('#tGo2'))$('#tGo2').onclick=()=>{tr.step=2;tr.max=2;sv();stageTransfer()};
+  if($('#tDone'))$('#tDone').onclick=()=>{tr.revised=$('#tRev').value;tr.done=today();bump('transfer');bump('words',words(tr.revised).length);sv();toast('기록했습니다. 내 연구 문단이 하나 늘었습니다.')};
+  if($('#tCopy'))$('#tCopy').onclick=async()=>{try{await navigator.clipboard.writeText($('#tRev').value);toast('복사했습니다.')}catch(e){toast('복사하지 못했습니다. 직접 선택해 복사해 주세요.')}};
+  if($('#tAna'))$('#tAna').onclick=async e=>{e.target.disabled=true;e.target.textContent='분석 중…';try{await analyzePara();stageTransfer()}catch(err){aiErr(err);e.target.disabled=false}};
+  if($('#tAI'))$('#tAI').onclick=async e=>{const u=$('#tRev').value;if(words(u).length<15){toast('조금 더 써 본 뒤 코멘트를 받아 보세요.');return}e.target.disabled=true;
+    const moves=pp.map((s,i)=>(a&&a.sentences[i]&&a.sentences[i].move)||c.prog.labels[key(c.s,c.p,i)]||'?');
+    try{await aiStream(`You are an academic writing coach for a Korean psychology graduate student practicing "transfer": writing a paragraph about their own research that follows the rhetorical structure of a model paragraph from a published paper.
+Model paragraph's move sequence: ${moves.map((m,i)=>`${i+1}) ${m}`).join(' ')}
+Model paragraph: "${pp.join(' ')}"
+Student's research topic: "${S.stats.topic||'(not given)'}"
+Student's first draft, written BEFORE seeing the model: "${tr.first}"
+What the student noticed when comparing with the model: "${tr.noticed||'(nothing noted)'}"
+Student's revised paragraph: "${u}"
+Reply in Korean, under 250 words. Briefly say what improved from the first draft to the revision, then cover, as plain text with short numbered points: (1) which moves the student realized and which are missing or out of order, (2) logical connection between sentences (cohesion, transitions), (3) academic register and hedging, (4) at most three specific, small revisions, quoting only the fragment to change. Do NOT rewrite the paragraph and do not provide a full model answer.`,$('#tFb'))}catch(err){aiErr(err)}e.target.disabled=false}}
+
+/* ================= phrase saving (select text) ================= */
+let selInfo=null;
+function checkSel(){const b=$('#savebtn');const sel=getSelection();const t=sel&&sel.toString().replace(/\s+/g,' ').trim();if(!t||t.length<3||t.length>260||!sel.rangeCount){b.hidden=true;selInfo=null;return}
+  const node=sel.anchorNode&&(sel.anchorNode.nodeType===1?sel.anchorNode:sel.anchorNode.parentElement);const host=node&&node.closest('.selectable');if(!host||(!S.cur&&!host.dataset.ctx)){b.hidden=true;return}
+  const r=sel.getRangeAt(0).getBoundingClientRect();const i=+host.dataset.i;
+  if(host.dataset.ctx)selInfo={t,ctx:host.dataset.ctx,ext:{pid:host.dataset.pid||'',ptitle:host.dataset.pt||'',journal:host.dataset.j||'',sec:host.dataset.sec||'',move:host.dataset.mv||''}};
+  else{const ctx=Number.isFinite(i)&&P()[i]?P()[i]:t;selInfo={t,ctx,i}}
+  b.hidden=false;b.style.top=Math.max(64,r.top-46)+'px';b.style.left=Math.min(innerWidth-190,Math.max(8,r.left+r.width/2-80))+'px'}
+document.addEventListener('mouseup',()=>setTimeout(checkSel,10));document.addEventListener('keyup',e=>{if(e.shiftKey)checkSel()});document.addEventListener('touchend',()=>setTimeout(checkSel,250));
+$('#savebtn').addEventListener('mousedown',e=>e.preventDefault());
+$('#savebtn').onclick=async()=>{if(!selInfo)return;
+  if(S.phrases.items.some(p=>p.text.toLowerCase()===selInfo.t.toLowerCase())){toast('이미 저장된 표현입니다.');return}
+  let src;if(selInfo.ext)src=selInfo.ext;else{const c=S.cur;const ana=await getAna(c.pid,c.s);const a=ana.p[c.p];const mv=Number.isFinite(selInfo.i)&&a&&a.sentences[selInfo.i]?a.sentences[selInfo.i].move:'';src={pid:c.pid,ptitle:c.paper.title,journal:c.paper.journal||'',sec:c.paper.sections[c.s].name,move:mv||''}}
+  S.phrases.items.unshift({id:newId(),text:selInfo.t,ctx:selInfo.ctx,...src,tag:guessTag(src.move),added:today(),due:addDays(1),ivl:0,reps:0});
+  save('phrases',S.phrases,600);paintDue();$('#savebtn').hidden=true;getSelection().removeAllRanges();toast('표현집에 저장했습니다. 내일부터 복습에 나옵니다.')};
+
+/* ================= library ================= */
+let imp=null;
+function renderLibrary(){const v=$('#v-library');const all=libAll();const js=[...new Set(all.map(p=>p.journal).filter(Boolean))].sort(),fs=[...new Set(all.map(p=>p.field).filter(Boolean))].sort();const F=S.lf||(S.lf={q:'',j:'',f:''});
+  v.innerHTML=`<div class="libhead"><div><h1>논문 라이브러리</h1><div class="sub">투고하고 싶은 저널의 논문을 모아 두고 섹션별로 연습하세요. 논문 ${all.length}편</div></div><button class="btn pri" id="lAdd">＋ 논문 추가</button></div>
+   <div id="impbox"></div>
+   <div class="filters"><input type="search" id="fq" placeholder="제목·저자 검색" value="${esc(F.q)}" aria-label="검색"><select id="fj" aria-label="저널"><option value="">모든 저널</option>${js.map(j=>`<option${F.j===j?' selected':''}>${esc(j)}</option>`).join('')}</select><select id="ff" aria-label="연구 분야"><option value="">모든 분야</option>${fs.map(j=>`<option${F.f===j?' selected':''}>${esc(j)}</option>`).join('')}</select></div>
+   <div class="plist" id="plist"></div>`;
+  const list=()=>{const q=F.q.toLowerCase();const items=all.filter(p=>(!F.j||p.journal===F.j)&&(!F.f||p.field===F.f)&&(!q||(p.title+' '+(p.authors||'')).toLowerCase().includes(q)));
+    $('#plist').innerHTML=items.length?items.map(p=>{const pr=S.prog[p.id];const d=pr?Object.keys(pr.done).length:(p.doneN||0);const pc=p.total?Math.round(d/p.total*100):0;
+      return`<div class="card pcard"><div><div class="t">${esc(p.title)}</div><div class="m">${esc([p.authors,p.journal,p.year,p.field].filter(Boolean).join(' · '))}</div><div class="pbar" style="max-width:340px"><i style="width:${pc}%"></i></div><div class="note">${d}/${p.total||'?'} 문장 · ${pc}%${S.stats.done.includes(p.id)?' · 완료':''}${p.review?' · <b style="color:var(--red)">본문 확인 필요</b> (편집에서 표·각주를 지워 주세요)':''}</div></div>
+      <div class="acts"><button class="btn pri sm" data-open="${esc(p.id)}">연습</button>${p.sample?'':`<button class="btn sm" data-edit="${esc(p.id)}">편집</button><button class="btn ghost sm" data-del="${esc(p.id)}">삭제</button>`}</div></div>`}).join(''):'<div class="empty">조건에 맞는 논문이 없습니다.</div>';
+    $$('[data-open]').forEach(b=>b.onclick=async()=>{if(await openPaper(b.dataset.open)){S.mode='copy';location.hash='practice'}});
+    $$('[data-edit]').forEach(b=>b.onclick=async()=>{const p=await getPaper(b.dataset.edit);if(p){imp={edit:p.id,meta:{title:p.title,authors:p.authors,journal:p.journal,year:p.year,field:p.field},text:paperText(p)};drawImport()}});
+    $$('[data-del]').forEach(b=>b.onclick=async()=>{const p=S.lib.find(x=>x.id===b.dataset.del);if(!p||!await ask(`'${p.title}'을(를) 삭제할까요? 필사 기록과 분석도 함께 지워지고 되돌릴 수 없습니다. 저장한 표현은 남습니다.`))return;
+      S.lib=S.lib.filter(x=>x.id!==p.id);save('library',{items:S.lib},200);removeKey('paper-'+p.id);removeKey('prog-'+p.id);const full=S.papers[p.id];if(full)full.sections.forEach((_,s)=>removeKey('ana-'+p.id+'-'+s));delete S.papers[p.id];delete S.prog[p.id];if(S.cur&&S.cur.pid===p.id)S.cur=null;renderLibrary();toast('삭제했습니다.')})};
+  list();$('#fq').oninput=e=>{F.q=e.target.value;list()};$('#fj').onchange=e=>{F.j=e.target.value;list()};$('#ff').onchange=e=>{F.f=e.target.value;list()};
+  $('#lAdd').onclick=()=>{imp={meta:{},text:''};drawImport()};if(imp)drawImport()}
+function drawImport(){const box=$('#impbox');if(!box)return;if(!imp){box.innerHTML='';return}const m=imp.meta;
+  box.innerHTML=`<div class="card" style="margin-bottom:20px"><div class="row" style="justify-content:space-between"><h2 style="margin:0">${imp.edit?'논문 편집':'논문 추가'}</h2><button class="btn ghost sm" id="iClose">닫기</button></div>
+   ${imp.edit?'':`<div class="drop" id="drop" tabindex="0" role="button" style="margin:12px 0">PDF 또는 .txt 파일을 끌어다 놓거나 <b style="color:var(--blue)">클릭해서 선택</b>하세요<br><span class="note">텍스트를 그대로 붙여 넣어도 됩니다 (아래 본문 칸)</span><input type="file" id="iFile" accept=".pdf,.txt,application/pdf,text/plain" hidden></div><div class="prog" id="iProg"></div>`}
+   <div class="grid2" style="margin:12px 0"><label class="f">제목<input type="text" id="iT" value="${esc(m.title||'')}"></label><label class="f">저자<input type="text" id="iA" value="${esc(m.authors||'')}" placeholder="예: Kim, J., & Lee, S."></label>
+   <label class="f">저널<input type="text" id="iJ" list="jlist" value="${esc(m.journal||'')}"></label><label class="f">출판연도<input type="text" id="iY" inputmode="numeric" value="${esc(m.year||'')}"></label><label class="f">연구 분야<input type="text" id="iF" list="flist" value="${esc(m.field||'')}" placeholder="예: 관계심리학"></label></div>
+   <datalist id="jlist">${['Journal of Personality and Social Psychology','Personality and Social Psychology Bulletin','Journal of Social and Personal Relationships','Personal Relationships','Psychological Science','Journal of Marriage and Family','Social Psychological and Personality Science'].map(j=>`<option value="${j}">`).join('')}</datalist>
+   <datalist id="flist">${['관계심리학','사회심리학','성격심리학','발달심리학','임상심리학','가족학'].map(j=>`<option value="${j}">`).join('')}</datalist>
+   <label class="f">본문 <span>'## 제목' 줄은 섹션, 빈 줄은 문단 구분입니다. PDF에서 표·각주·그림 설명·머리글이 섞였으면 지워 주세요.</span><textarea id="iTxt" rows="14" spellcheck="false" placeholder="## Introduction&#10;&#10;첫 문단…&#10;&#10;두 번째 문단…">${esc(imp.text||'')}</textarea></label>
+   <div class="row" style="justify-content:space-between;margin-top:10px"><span class="note" id="iCount"></span><button class="btn pri" id="iSave">${imp.edit?'변경 저장':'라이브러리에 저장'}</button></div>
+   ${imp.edit?'<p class="note">본문을 바꾸면 문장 번호 기준인 필사 기록과 AI 분석이 어긋날 수 있습니다.</p>':''}</div>`;
+  const count=()=>{const secs=parseText($('#iTxt').value);const pn=secs.reduce((a,s)=>a+s.paras.length,0),sn=secs.reduce((a,s)=>a+s.paras.reduce((b,x)=>b+x.s.length,0),0);$('#iCount').textContent=`섹션 ${secs.length} · 문단 ${pn} · 문장 ${sn}${secs.length?' — '+secs.map(s=>s.name).slice(0,8).join(', '):''}`};count();
+  const keep=()=>{imp.meta={title:$('#iT').value,authors:$('#iA').value,journal:$('#iJ').value,year:$('#iY').value,field:$('#iF').value};imp.text=$('#iTxt').value};
+  box.querySelectorAll('input,textarea').forEach(e=>e.addEventListener('input',()=>{keep();if(e.id==='iTxt')count()}));
+  $('#iClose').onclick=()=>{imp=null;drawImport()};
+  if($('#drop')){const d=$('#drop'),f=$('#iFile');d.onclick=()=>f.click();d.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();f.click()}};f.onchange=()=>f.files[0]&&readFile(f.files[0]);
+    d.ondragover=e=>{e.preventDefault();d.classList.add('over')};d.ondragleave=()=>d.classList.remove('over');d.ondrop=e=>{e.preventDefault();d.classList.remove('over');const x=e.dataTransfer.files[0];if(x)readFile(x)}}
+  $('#iSave').onclick=async()=>{keep();const secs=parseText(imp.text);if(!secs.length){toast('본문이 비어 있습니다.');return}const m=imp.meta;if(!m.title.trim()){toast('제목을 입력해 주세요.');$('#iT').focus();return}
+    const id=imp.edit||newId();const paper={id,title:m.title.trim(),authors:m.authors.trim(),journal:m.journal.trim(),year:m.year.trim(),field:m.field.trim(),sections:secs};
+    if(JSON.stringify(paper).length>240000){toast('본문이 너무 깁니다. 참고문헌·부록을 지우거나 두 부분으로 나눠 저장해 주세요.');return}
+    S.papers[id]=paper;save('paper-'+id,paper,100);const meta={id,title:paper.title,authors:paper.authors,journal:paper.journal,year:paper.year,field:paper.field,total:countS(paper),added:today(),review:false};
+    const ix=S.lib.findIndex(x=>x.id===id);if(ix>=0)S.lib[ix]={...S.lib[ix],...meta};else S.lib.unshift(meta);save('library',{items:S.lib},200);
+    if(S.cur&&S.cur.pid===id)S.cur=null;imp=null;toast('저장했습니다.');if(!S.prog[id])await getProg(id);await openPaper(id);S.mode='copy';location.hash='practice';if(S.view==='practice')renderPractice()}}
+async function readFile(f){const pr=$('#iProg');try{if(/\.txt$/i.test(f.name)||f.type==='text/plain'){imp.text=await f.text();imp.meta.title=imp.meta.title||f.name.replace(/\.txt$/i,'');drawImport();return}
+  if(f.size>40*1024*1024){toast('40MB 이하의 PDF만 올릴 수 있습니다.');return}
+  pr.textContent='PDF 도구를 불러오는 중…';const buf=await f.arrayBuffer();const r=await extractPdf(buf,(n,t)=>pr.textContent=`본문 추출 중… ${n}/${t}쪽`);
+  imp.text=r.text;if(!imp.meta.title)imp.meta.title=r.title||f.name.replace(/\.pdf$/i,'');drawImport();
+  $('#iProg').textContent=r.text.trim()?`추출 완료. 섹션 제목과 문단 구분이 맞는지 확인한 뒤 저장하세요.${r.cut?' 참고문헌 이후는 제외했습니다.':''}`:'텍스트를 찾지 못했습니다. 스캔 이미지 PDF일 수 있습니다. 본문을 직접 붙여 넣어 주세요.'}
+  catch(e){console.error(e);pr.textContent='PDF를 읽지 못했습니다. 본문을 복사해 붙여 넣어 주세요.'}}
+
+/* ================= PDF extraction ================= */
+function loadScript(src){return new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=()=>rej(new Error('load '+src));document.head.appendChild(s)})}
+async function pdfjs(){if(window.pdfjsLib)return window.pdfjsLib;const base='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';await loadScript(base+'pdf.min.js');await loadScript(base+'pdf.worker.min.js');window.pdfjsLib.GlobalWorkerOptions.workerSrc=base+'pdf.worker.min.js';return window.pdfjsLib}
+function groupY(items){const s=[...items].sort((a,b)=>b.y-a.y||a.x-b.x);const L=[];for(const it of s){const l=L.find(L=>Math.abs(L.y-it.y)<=Math.max(2,.45*Math.min(L.h,it.h)));if(l){l.items.push(it);l.h=Math.max(l.h,it.h)}else L.push({y:it.y,h:it.h,items:[it]})}return L}
+function mkLines(items){return groupY(items).map(l=>{l.items.sort((a,b)=>a.x-b.x);let t='',end=null;for(const it of l.items){if(end!==null&&it.x-end>.18*l.h&&!t.endsWith(' ')&&!it.s.startsWith(' '))t+=' ';t+=it.s;end=it.x+it.w}return{t:t.replace(/\s+/g,' ').trim(),y:l.y,h:l.h,x0:l.items[0].x}}).filter(l=>l.t).sort((a,b)=>b.y-a.y)}
+function gutter(items,W){const L=groupY(items);let best=null;for(let c=W*.36;c<=W*.64;c+=3){let span=0,gap=0,top=-1e9;
+    for(const l of L){let lt=false,rt=false,ov=false;for(const it of l.items){if(it.x+it.w<=c-3)lt=true;else if(it.x>=c+3)rt=true;else ov=true}
+      if(ov)span++;else if(lt&&rt){span++;gap++;top=Math.max(top,l.y)}}
+    if(gap>=3&&gap>=span*.35&&(!best||gap>best.gap))best={c,gap,top}}return best}
+function pageLines(items,W){const g=gutter(items,W);if(!g)return mkLines(items).map(l=>({...l,col:0}));const c=g.c,topY=g.top+2;
+  const T=[],Lf=[],Rt=[],F=[];for(const it of items){if(it.y>topY)T.push(it);else if(it.x+it.w<=c+3)Lf.push(it);else if(it.x>=c-3)Rt.push(it);else F.push(it)}
+  return[...mkLines(T).map(l=>({...l,col:0})),...mkLines(Lf).map(l=>({...l,col:1})),...mkLines(Rt).map(l=>({...l,col:2})),...mkLines(F).map(l=>({...l,col:3}))]}
+const HEAD=/^(?:(?:\d+(?:\.\d+)*\.?|[IVX]+\.)\s+)?(abstract|introduction|background|literature review|overview|the present (?:study|research|studies)|current (?:study|research)|methods?|methodology|participants(?: and procedures?)?|procedures?|measures|materials|design|data analysis|analytic (?:strategy|plan|approach)|statistical analys[ie]s|results?|results and discussion|discussion|general discussion|conclusions?|limitations(?: and future directions)?|future directions|implications|study \d+[a-z]?(?:[:.].{0,60})?|pilot study|references|bibliography|works cited|acknowledge?ments?|author note|funding|declaration of .*|data availability.*|open practices.*|supplementary .*|appendix.*)$/i;
+const STOPH=/^(references|bibliography|works cited|acknowledge?ments?|author note|funding|declaration of .*|data availability.*|appendix.*|supplementary .*)$/i;
+async function extractPdf(buf,onProg){const lib=await pdfjs();const doc=await lib.getDocument({data:buf,isEvalSupported:false,disableFontFace:true}).promise;const pages=[];
+  for(let n=1;n<=doc.numPages;n++){const pg=await doc.getPage(n);const vp=pg.getViewport({scale:1});const tc=await pg.getTextContent();
+    const items=tc.items.filter(it=>it.str&&it.str.trim()).map(it=>({s:it.str,x:it.transform[4],y:it.transform[5],w:it.width,h:Math.abs(it.transform[3])||Math.abs(it.transform[0])||it.height||10}));
+    pages.push({W:vp.width,H:vp.height,lines:pageLines(items,vp.width)});onProg(n,doc.numPages)}
+  const hs={};pages.forEach(p=>p.lines.forEach(l=>{const k=Math.round(l.h*2)/2;hs[k]=(hs[k]||0)+l.t.length}));const bodyH=+Object.entries(hs).sort((a,b)=>b[1]-a[1])[0]?.[0]||10;
+  const kf=t=>t.toLowerCase().replace(/\d+/g,'#').replace(/\s+/g,' ').trim();const cnt={};
+  pages.forEach(p=>{const seen=new Set();p.lines.forEach(l=>{if(l.y>p.H*.88||l.y<p.H*.1){const k=kf(l.t);if(!seen.has(k)){seen.add(k);cnt[k]=(cnt[k]||0)+1}}})});
+  const rep=Math.max(3,pages.length*.3);let title='';
+  if(pages[0]){const mx=Math.max(...pages[0].lines.map(l=>l.h));if(mx>bodyH*1.25)title=pages[0].lines.filter(l=>l.h>=mx*.95).map(l=>l.t).join(' ').slice(0,250)}
+  const gaps=[];pages.forEach(p=>{for(let i=1;i<p.lines.length;i++){const a=p.lines[i-1],b=p.lines[i];if(a.col===b.col&&Math.abs(a.h-bodyH)<1&&Math.abs(b.h-bodyH)<1){const g=a.y-b.y;if(g>0&&g<bodyH*3)gaps.push(g)}}});gaps.sort((a,b)=>a-b);const lg=gaps[Math.floor(gaps.length/2)]||bodyH*1.2;
+  const out=[];let para=[],cut=false,skipSec=false,seenAbs=false;const flushP=()=>{if(para.length){const t=joinLines(para);if(!skipSec)out.push(t)}para=[]};
+  outer:for(const p of pages){const minX={};p.lines.forEach(l=>{if(Math.abs(l.h-bodyH)<1.2)minX[l.col]=Math.min(minX[l.col]??1e9,l.x0)});let prev=null;
+    for(const l of p.lines){const edge=l.y>p.H*.88||l.y<p.H*.1;if(edge&&(cnt[kf(l.t)]>=rep||/^\d{1,4}$/.test(l.t)))continue;if(/^\d{1,4}$/.test(l.t))continue;
+      const t=l.t.replace(/[.:]\s*$/,'').trim();const isHead=t.length<90&&HEAD.test(t)&&(l.h>=bodyH*.95);
+      if(isHead){flushP();if(STOPH.test(t.replace(/^(?:\d+(?:\.\d+)*\.?|[IVX]+\.)\s+/,''))){if(/^(?:\d+\.?\s+)?(references|bibliography|works cited)$/i.test(t)){cut=true;break outer}skipSec=true;prev=l;continue}
+        skipSec=false;if(/abstract/i.test(t))seenAbs=true;out.push('## '+t.replace(/^(?:\d+(?:\.\d+)*\.?|[IVX]+\.)\s+/,''));prev=l;continue}
+      if(l.h<bodyH*.82){continue}
+      if(prev&&prev.col===l.col){const g=prev.y-l.y;const ind=l.x0-(minX[l.col]??l.x0)>bodyH*.7&&/[.?!:"”)]$/.test(prev.t);if(g>lg*1.55||ind||l.h>bodyH*1.2!==prev.h>bodyH*1.2)flushP()}
+      else if(prev&&l.x0-(minX[l.col]??l.x0)>bodyH*.7&&para.length&&/[.?!"”)]$/.test(para[para.length-1]))flushP();
+      para.push(l.t);prev=l}
+    }
+  flushP();
+  const good=out.map(t=>t.startsWith('## ')?t:clean(t)).filter(t=>{if(t.startsWith('## '))return true;if(/^(Table|Figure|Fig\.)\s*\d+/i.test(t))return false;const letters=(t.match(/[A-Za-z]/g)||[]).length;return t.length>=30&&letters/t.length>.55});
+  let text=good.join('\n\n').replace(/(## [^\n]+\n\n)(?=## )/g,'$1');
+  if(!/^## /.test(text))text='## '+(seenAbs?'Front matter':'Abstract / Introduction (시작 부분 확인)')+'\n\n'+text;
+  return{text,title,cut}}
+
+/* ================= patterns: one move across papers (schema induction) ================= */
+function schemaHTML(r){return`<div class="prole" style="margin-top:12px"><b>AI가 찾은 공통 스키마</b><div style="font:italic 16px/1.5 var(--serif);margin:4px 0">${esc(r.schema||'')}</div>${(r.slots||[]).map(s=>`<div class="note">· <b>${esc(s.name||'')}</b> — ${esc(s.ko||'')}</div>`).join('')}<p style="margin:8px 0 4px">${esc(r.strategy_ko||'')}</p>${(r.variants||[]).length?'<div class="note" style="margin-top:6px">같은 전략의 다른 표현 틀</div>'+r.variants.map(x=>`<div style="font:italic 15px/1.5 var(--serif)">${esc(x)}</div>`).join(''):''}${r.feedback_ko?`<p style="margin:10px 0 0"><b>내 설명에 대해:</b> ${esc(r.feedback_ko)}</p>`:''}</div>`}
+function renderPatterns(){const v=$('#v-patterns');const by={};S.moves.items.forEach(x=>{if(x.move)(by[x.move]=by[x.move]||[]).push(x)});const np=m=>new Set(by[m].map(x=>x.pid)).size;
+  const moves=Object.keys(by).sort((a,b)=>np(b)-np(a)||by[b].length-by[a].length);
+  const head=`<h1>구조 비교</h1><div class="sub">서로 다른 연구 주제에서 같은 논증 전략을 쓰는 문장을 모아 공통 구조(스키마)를 스스로 찾습니다. 표현 하나보다 '논증 전략'을 익히는 것이 목표입니다.</div>`;
+  if(!moves.length){v.innerHTML=head+`<div class="card empty" style="margin-top:16px">아직 모인 문장이 없습니다.<br>연습 화면의 <b>논리</b> 모드에서 문장 역할을 고르거나 AI 분석을 실행하면 여기에 모입니다.<br>같은 역할의 문장이 두 편 이상의 논문에서 모이면 비교할 수 있습니다.</div>`;return}
+  const sel=S.pm&&by[S.pm]?S.pm:moves[0];S.pm=sel;const G=Object.values(by[sel].reduce((o,x)=>((o[x.pid]=o[x.pid]||[]).push(x),o),{}));
+  const ex=[];for(let r=0;ex.length<12&&G.some(g=>g[r]);r++)G.forEach(g=>{if(g[r]&&ex.length<12)ex.push(g[r])});const sc=S.schemas[sel]||{};
+  v.innerHTML=head+`<div class="row" style="gap:6px;margin:16px 0">${moves.map(m=>`<button class="chip${m===sel?' on':''}" data-pm="${esc(m)}" style="min-height:36px">${esc(MOVE_KO[m]||m)}<span style="opacity:.7;margin-left:6px">${by[m].length}문장 · ${np(m)}편</span></button>`).join('')}</div>
+   <div class="cols2"><div><h2>${esc(MOVE_KO[sel]||sel)} <span class="note">${esc(sel)}</span></h2>${G.length<2?'<p class="note">아직 한 편의 논문에서만 모였습니다. 다른 논문에서도 같은 역할의 문장을 모으면 비교 효과가 커집니다.</p>':''}
+    <div class="phl">${ex.map(x=>`<div class="card" style="padding:14px"><div class="selectable" data-ctx="${esc(x.text)}" data-pid="${esc(x.pid)}" data-pt="${esc(x.pt)}" data-j="${esc(x.j||'')}" data-sec="${esc(x.sec)}" data-mv="${esc(x.move)}" style="font:400 17px/1.6 var(--serif)">${esc(x.text)}</div><div class="note" style="margin-top:4px">${esc([x.pt,x.sec].filter(Boolean).join(' · '))}${x.src==='me'?' · 내가 분류':''}</div></div>`).join('')}</div>
+    ${ex.some(x=>x.frame)?`<details style="margin-top:10px"><summary class="note" style="cursor:pointer">AI가 뽑은 문장 틀 보기 (먼저 스스로 찾아본 뒤에)</summary><div class="skel">${ex.filter(x=>x.frame).map(x=>`<div><em>${esc(x.frame)}</em></div>`).join('')}</div></details>`:''}</div>
+   <div><h2>내가 찾은 공통 구조</h2>
+    <label class="f">이 문장들이 공통으로 하는 일과 구성 요소를 내 말로 적어 보세요<textarea id="scMine" rows="4" placeholder="예: [확립된 관계]를 인정 + [검증되지 않은 경계 조건] 제시 → 연구 필요성">${esc(sc.mine||'')}</textarea></label>
+    ${AI?`<div class="row" style="margin-top:10px"><button class="btn pri" id="scAI"${ex.length<2?' disabled':''}>AI 분석과 비교</button>${ex.length<2?'<span class="note">문장이 2개 이상 모이면 비교할 수 있습니다</span>':''}</div>`:''}
+    <div id="scOut">${sc.ai?schemaHTML(sc.ai):''}</div>
+    <label class="f" style="margin-top:16px">내 연구에 적용 — 같은 전략으로 한 문장 써 보기<textarea id="scApply" rows="3" placeholder="${esc(S.stats.topic?'주제: '+S.stats.topic:'내 연구 주제로 써 보세요')}">${esc(sc.apply||'')}</textarea></label></div></div>`;
+  $$('[data-pm]').forEach(b=>b.onclick=()=>{S.pm=b.dataset.pm;renderPatterns()});
+  const keep=()=>{S.schemas[sel]={...(S.schemas[sel]||{}),mine:$('#scMine').value,apply:$('#scApply').value};save('schemas',S.schemas,1500)};
+  $('#scMine').oninput=keep;$('#scApply').oninput=()=>{keep();if(!S._apB){S._apB=1;bump('transfer')}};
+  if($('#scAI'))$('#scAI').onclick=async e=>{if(!$('#scMine').value.trim()&&!await ask('공통 구조를 먼저 스스로 적어 보면 비교 효과가 훨씬 큽니다. 그래도 바로 AI 분석을 볼까요?'))return;e.target.disabled=true;e.target.textContent='분석 중…';
+    try{const r=await aiJSON(`You are an expert in genre analysis and analogical learning for psychology academic writing. Below are sentences from different papers that all perform the rhetorical move "${sel}". A Korean graduate student is trying to induce the shared argumentative schema.
+Return ONLY valid JSON: {"schema":"the shared structure in English with bracketed slots, e.g. Although [established association], it remains unclear whether [boundary condition]","slots":[{"name":"slot name in English","ko":"Korean: what goes in this slot and why"}],"strategy_ko":"Korean, 2-3 sentences: the argumentative strategy these sentences share and why it persuades readers","variants":["2-3 alternative English sentence frames that realize the same strategy"],"feedback_ko":"Korean, 1-3 sentences: how accurate and complete the student's own description is; empty string if none was given"}
+Student's own description: "${$('#scMine').value.trim()}"
+Sentences:
+${ex.map((x,i)=>`[${i+1}] ${x.text}`).join('\n')}`);
+      S.schemas[sel]={...(S.schemas[sel]||{}),mine:$('#scMine').value,ai:r};save('schemas',S.schemas,300);bump('logic');$('#scOut').innerHTML=schemaHTML(r)}catch(err){aiErr(err)}e.target.disabled=false;e.target.textContent='AI 분석과 비교'}}
+
+/* ================= phrasebank ================= */
+function renderPhrases(){const v=$('#v-phrases');const F=S.pf||(S.pf={q:'',tag:''});const items=S.phrases.items;
+  v.innerHTML=`<div class="libhead"><div><h1>나의 Academic Phrasebank</h1><div class="sub">필사하면서 드래그해 저장한 표현 ${items.length}개 · 저장한 표현은 간격을 두고 복습에 나옵니다</div></div><div class="row"><button class="btn" id="phCopy">전체 복사</button></div></div>
+   <details class="card" style="margin-bottom:16px"><summary style="cursor:pointer;font-weight:600">표현 직접 추가</summary><div class="grid2" style="margin-top:12px"><label class="f">표현<input type="text" id="phT" placeholder="예: little is known about whether"></label><label class="f">예문 (선택)<input type="text" id="phC"></label></div><div class="row" style="margin-top:10px"><select id="phTag" style="width:auto">${TAGS.map(t=>`<option>${t}</option>`).join('')}</select><button class="btn pri" id="phAdd">추가</button></div></details>
+   <div class="row" style="margin-bottom:14px"><input type="search" id="phQ" placeholder="표현 검색" value="${esc(F.q)}" style="max-width:320px" aria-label="표현 검색"><div class="row" style="gap:6px">${['',...TAGS].map(t=>`<button class="chip${F.tag===t?' on':''}" data-tag="${t}">${t||'전체'}</button>`).join('')}</div></div>
+   <div class="phl" id="phl"></div>`;
+  const list=()=>{const q=F.q.toLowerCase();const xs=items.filter(p=>(!F.tag||p.tag===F.tag)&&(!q||(p.text+' '+p.ctx).toLowerCase().includes(q)));
+    $('#phl').innerHTML=xs.length?xs.map(p=>{const ix=p.ctx.toLowerCase().indexOf(p.text.toLowerCase());const ctx=ix>=0?esc(p.ctx.slice(0,ix))+'<b>'+esc(p.ctx.slice(ix,ix+p.text.length))+'</b>'+esc(p.ctx.slice(ix+p.text.length)):esc(p.ctx);
+      return`<div class="card ph"><div><div class="t">${esc(p.text)}</div>${p.ctx&&p.ctx!==p.text?`<div class="c">${ctx}</div>`:''}<div class="src">${esc([p.ptitle,p.sec,MOVE_KO[p.move]].filter(Boolean).join(' · '))} · 다음 복습 ${esc(p.due||'-')}</div></div>
+      <div class="row" style="align-items:flex-start"><select data-pt="${p.id}" aria-label="분류">${TAGS.map(t=>`<option${p.tag===t?' selected':''}>${t}</option>`).join('')}</select><button class="btn ghost sm" data-pd="${p.id}" aria-label="삭제">삭제</button></div></div>`}).join(''):`<div class="empty">${items.length?'조건에 맞는 표현이 없습니다.':'아직 저장한 표현이 없습니다. 연습 화면에서 이미 입력한 문장의 일부를 드래그하면 저장 버튼이 나타납니다.'}</div>`;
+    $$('[data-pt]').forEach(s=>s.onchange=()=>{const p=items.find(x=>x.id===s.dataset.pt);p.tag=s.value;save('phrases',S.phrases)});
+    $$('[data-pd]').forEach(b=>b.onclick=()=>{S.phrases.items=S.phrases.items.filter(x=>x.id!==b.dataset.pd);save('phrases',S.phrases);paintDue();renderPhrases()})};
+  list();$('#phQ').oninput=e=>{F.q=e.target.value;list()};$$('[data-tag]').forEach(b=>b.onclick=()=>{F.tag=b.dataset.tag;renderPhrases()});
+  $('#phAdd').onclick=()=>{const t=$('#phT').value.trim();if(!t)return;S.phrases.items.unshift({id:newId(),text:t,ctx:$('#phC').value.trim()||t,pid:'',ptitle:'직접 추가',sec:'',move:'',tag:$('#phTag').value,added:today(),due:addDays(1),ivl:0,reps:0});save('phrases',S.phrases);paintDue();renderPhrases()};
+  $('#phCopy').onclick=async()=>{const txt=items.map(p=>`[${p.tag}] ${p.text}\n    e.g., ${p.ctx}`).join('\n');try{await navigator.clipboard.writeText(txt);toast('표현집 전체를 복사했습니다.')}catch(e){toast('복사하지 못했습니다.')}}}
+
+/* ================= review (spaced repetition) ================= */
+const IVL=[1,3,7,16,35,80];
+const normP=s=>s.toLowerCase().normalize('NFKC').replace(/[’‘]/g,"'").replace(/[^a-z0-9' ]/g,' ').replace(/\s+/g,' ').trim();
+let RQ=null;
+function rvTabs(){const rn=S.rewrite.items.filter(x=>(x.due||'')<=today()).length,pn=S.phrases.items.filter(x=>(x.due||'')<=today()).length;
+  return`<h1>복습</h1><div class="row" style="gap:6px;margin:6px 0 12px"><button class="chip${S.rvTab==='rw'?' on':''}" data-rv="rw" style="min-height:36px">원문 없이 재작성 · ${rn}</button><button class="chip${S.rvTab==='ph'?' on':''}" data-rv="ph" style="min-height:36px">표현 복습 · ${pn}</button></div>`}
+function bindRv(){$$('[data-rv]').forEach(b=>b.onclick=()=>{S.rvTab=b.dataset.rv;renderReview()})}
+function renderReview(){const v=$('#v-review');if(!S.rvTab)S.rvTab=S.rewrite.items.some(x=>(x.due||'')<=today())?'rw':'ph';if(S.rvTab==='rw')renderRewrite(v);else{renderPhraseReview(v);bindRv()}}
+async function renderRewrite(v){const due=S.rewrite.items.filter(x=>(x.due||'')<=today()).sort((a,b)=>a.due<b.due?-1:1);const it=due[0];
+  if(!it){const nx=S.rewrite.items.map(x=>x.due).sort()[0];v.innerHTML=`<div class="rv">${rvTabs()}<div class="card empty">${S.rewrite.items.length?'오늘 재작성할 문단이 없습니다.':'공부를 마친 문단은 다음 날 여기에서 원문 없이 다시 쓰게 됩니다.'}${nx?`<br>다음 재작성 예정일: ${esc(nx)}`:''}</div></div>`;bindRv();return}
+  const paper=await getPaper(it.pid);const para=paper&&paper.sections[it.s]&&paper.sections[it.s].paras[it.p];
+  if(!para){S.rewrite.items=S.rewrite.items.filter(x=>x!==it);save('rewrite',S.rewrite);paintDue();return renderRewrite(v)}
+  const ana=await getAna(it.pid,it.s),a=ana.p[it.p],prog=await getProg(it.pid);const pp=para.s.map(tgt),orig=pp.join(' ');
+  const mv=i=>(a&&a.sentences[i]&&a.sentences[i].move)||prog.labels[key(it.s,it.p,i)]||'';const gl=a?a.sentences.map(x=>x&&x.gloss_ko).filter(Boolean):[];
+  const kws=[...new Set(words(orig).filter(w=>w.length>=6&&!STOP.has(w.toLowerCase())))];const r=rng(hash(orig));kws.sort(()=>r()-.5);
+  const st=S.rw&&S.rw.id===it.id?S.rw:(S.rw={id:it.id,text:''});
+  v.innerHTML=`<div class="rv" style="max-width:860px">${rvTabs()}<div class="sub">${esc(it.pt)} · ${esc(it.sec)} · 문단 ${it.p+1} · ${it.reps?`${it.reps+1}번째 재작성`:'첫 재작성'} · 오늘 남은 문단 ${due.length}</div>
+   <div class="card" style="margin-top:12px"><p class="note" style="margin-top:0">전에 공부한 문단을 원문 없이 다시 써 보세요. 프랭클린이 했던 방식처럼, 시간이 지난 뒤 기억에서 꺼내 쓰고 원문과 비교하는 과정이 학습을 강화합니다.</p>
+   <h3>문단의 골격</h3><div class="skel">${pp.map((_,i)=>`<div><b>${i+1}. ${esc(MOVE_KO[mv(i)]||'문장 '+(i+1))}</b></div>`).join('')}</div>
+   ${gl.length?`<details><summary class="note" style="cursor:pointer">한국어 의미 힌트</summary><div class="gloss" style="margin-top:8px">${gl.map(esc).join(' ')}</div></details>`:''}
+   <details><summary class="note" style="cursor:pointer">핵심어 힌트</summary><div class="kw">${kws.slice(0,14).map(w=>`<span class="chip">${esc(w)}</span>`).join('')}</div></details>
+   <label class="f" style="margin-top:10px">기억으로 다시 쓴 문단<textarea id="rwIn" rows="8" spellcheck="false">${esc(st.text)}</textarea></label>
+   <div class="row" style="margin-top:10px"><button class="btn pri" id="rwChk">원문과 비교</button><button class="btn ghost" id="rwSkip">나중에</button></div><div id="rwOut"></div></div></div>`;
+  bindRv();const inp=$('#rwIn');inp.oninput=()=>st.text=inp.value;inp.addEventListener('paste',e=>e.preventDefault());
+  $('#rwSkip').onclick=()=>{it.due=addDays(1);save('rewrite',S.rewrite);paintDue();S.rw=null;renderReview()};
+  $('#rwChk').onclick=()=>{st.text=inp.value;if(words(st.text).length<8){toast('기억나는 만큼이라도 먼저 써 보세요.');return}const d=diffHTML(orig,st.text);const ok=d.score>=60;
+    it.reps=ok?(it.reps||0)+1:0;it.ivl=ok?[4,10,25,60,120][Math.min(it.reps-1,4)]:1;it.due=addDays(it.ivl);it.last={score:d.score,d:today()};save('rewrite',S.rewrite);bump('rewrite');paintDue();
+    inp.disabled=true;$('#rwChk').remove();$('#rwSkip').remove();
+    $('#rwOut').innerHTML=`<h3 style="margin-top:16px">원문 단어 일치율 ${d.score}% · ${ok?`다음 재작성은 ${it.ivl}일 뒤`:'내일 다시 나옵니다'}</h3><p class="note">같은 뜻의 다른 표현이면 괜찮습니다. 60% 미만이면 간격을 처음부터 다시 시작합니다.</p>
+     <div class="diff selectable" data-ctx="${esc(orig)}" data-pid="${esc(it.pid)}" data-pt="${esc(it.pt)}" data-sec="${esc(it.sec)}"><b class="note">원문</b><br>${d.orig}</div><div class="diff" style="margin-top:8px"><b class="note">내 문단</b><br>${d.mine}</div><button class="btn pri" id="rwNext" style="margin-top:12px">다음 →</button>`;
+    $('#rwNext').onclick=()=>{S.rw=null;renderReview()}}}
+function renderPhraseReview(v){if(!RQ||RQ.day!==today())RQ={day:today(),q:S.phrases.items.filter(p=>(p.due||'')<=today()).map(p=>p.id),n:0,ok:0};
+  const items=S.phrases.items;const id=RQ.q[0];const p=items.find(x=>x.id===id);
+  if(!p){const next=items.map(x=>x.due).filter(Boolean).sort()[0];v.innerHTML=`<div class="rv">${rvTabs()}<div class="card empty">${RQ.n?`오늘 복습을 마쳤습니다. ${RQ.n}회 시도 중 ${RQ.ok}회 정답.`:'오늘 복습할 표현이 없습니다.'}<br>${next?`다음 복습 예정일: ${esc(next)}`:'연습 중에 표현을 저장하면 여기에서 간격 반복으로 복습합니다.'}</div></div>`;return}
+  const ix=p.ctx.toLowerCase().indexOf(p.text.toLowerCase());const hint=p.text.split(/\s+/).map(w=>w[0]+'·'.repeat(Math.max(0,w.length-1))).join(' ');
+  const q=ix>=0&&p.ctx!==p.text?esc(p.ctx.slice(0,ix))+`<span class="blank">${esc(hint)}</span>`+esc(p.ctx.slice(ix+p.text.length)):`<span class="blank">${esc(hint)}</span>`;
+  v.innerHTML=`<div class="rv">${rvTabs()}<div class="sub">남은 표현 ${RQ.q.length}개 · ${esc(p.tag)} · ${esc(p.ptitle||'')}</div>
+   <div class="card" style="margin-top:16px"><p class="note" style="margin:0">빈칸에 들어갈 표현을 입력하세요. 각 단어의 첫 글자가 힌트입니다.</p><div class="ctxq">${q}</div>
+   <input type="text" id="rvIn" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="표현 입력"><div class="row" style="margin-top:12px"><button class="btn pri" id="rvOk">확인 <span class="kbd" style="color:#fff;border-color:rgba(255,255,255,.5)">Enter</span></button><button class="btn ghost" id="rvShow">모르겠어요</button></div><div id="rvRes"></div></div></div>`;
+  const inp=$('#rvIn');inp.focus();let answered=false;
+  const grade=(given)=>{if(answered){next();return}answered=true;const ok=given!==null&&normP(given)===normP(p.text);RQ.n++;if(ok)RQ.ok++;bump('review');
+    if(ok){p.reps=(p.reps||0)+1;p.ivl=IVL[Math.min(p.reps-1,IVL.length-1)];p.due=addDays(p.ivl);RQ.q.shift()}else{p.reps=0;p.ivl=0;p.due=today();RQ.q.push(RQ.q.shift())}
+    save('phrases',S.phrases);paintDue();
+    $('#rvRes').innerHTML=`<p style="margin-top:14px">${ok?`<b style="color:var(--green)">정답</b> · 다음 복습은 ${p.ivl}일 뒤`:`<b style="color:var(--red)">정답:</b> <span style="font:600 18px var(--serif)">${esc(p.text)}</span> · 잠시 뒤 다시 나옵니다`}</p><button class="btn" id="rvNext">다음 →</button>`;$('#rvNext').onclick=next;$('#rvNext').focus()};
+  const next=()=>renderReview();
+  inp.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();grade(inp.value)}};$('#rvOk').onclick=()=>grade(inp.value);$('#rvShow').onclick=()=>grade(null)}
+
+/* ================= stats ================= */
+function renderStats(){const v=$('#v-stats');const D=S.stats.days;const td=D[today()]||{chars:0,ms:0,sents:0};
+  let streak=0;for(let k=0;;k++){const d=D[addDays(-k)];if(d&&d.ms>60000)streak++;else if(k>0)break;else continue;if(k>3650)break}
+  const tot=Object.values(D).reduce((a,d)=>({chars:a.chars+d.chars,sents:a.sents+d.sents,ms:a.ms+d.ms}),{chars:0,sents:0,ms:0});
+  const days=[...Array(30)].map((_,i)=>addDays(i-29));const mins=days.map(d=>Math.round((D[d]?.ms||0)/60000));const mx=Math.max(S.stats.goal||25,...mins);
+  const rows=libAll().map(p=>{const pr=S.prog[p.id];const d=pr?Object.keys(pr.done).length:null;return{p,d}});
+  const sum=f=>Object.values(D).reduce((a,d)=>a+(d[f]||0),0);const nSch=Object.values(S.schemas).filter(x=>x&&(x.mine||'').trim()).length;
+  v.innerHTML=`<h1>학습 통계</h1><div class="sub" style="margin-bottom:18px">타자 속도나 필사량이 아니라, 원문과 AI 없이 얼마나 잘 쓸 수 있게 되었는지를 봅니다.</div>
+   <div id="diagBox"></div>
+   <div class="tiles"><div class="tile"><small>오늘 학습 시간</small><b>${Math.round(td.ms/60000)}</b><span>분 / 목표 ${S.stats.goal}분</span></div><div class="tile"><small>연속 학습</small><b>${streak}</b><span>일 (하루 1분 이상)</span></div>
+   <div class="tile"><small>가리고 쓴 문장</small><b>${sum('recall').toLocaleString()}</b><span>인출 필사</span></div><div class="tile"><small>원문 없이 재작성</small><b>${sum('rewrite').toLocaleString()}</b><span>문단 (간격 반복)</span></div>
+   <div class="tile"><small>먼저 쓰고 고친 글</small><b>${sum('transfer').toLocaleString()}</b><span>내 연구 문단 · ${sum('words').toLocaleString()}단어</span></div><div class="tile"><small>스스로 찾은 스키마</small><b>${nSch}</b><span>가지 논증 전략</span></div>
+   <div class="tile"><small>저장한 표현</small><b>${S.phrases.items.length}</b><span>${S.phrases.items.filter(p=>(p.reps||0)>=2).length}개 2회 이상 정답</span></div><div class="tile"><small>보고 필사한 문장</small><b>${tot.sents.toLocaleString()}</b><span>참고용 노출량</span></div></div>
+   <div class="card"><div class="row" style="justify-content:space-between"><h2 style="margin:0">최근 30일 학습 시간 (분)</h2><label class="tog">하루 목표 <input type="number" id="gIn" min="5" max="240" value="${S.stats.goal}" style="width:90px"> 분</label></div>
+   <div class="bars" style="margin-top:14px">${mins.map((m,i)=>`<div class="${m?'':'zero'}${i===29?' today':''}" style="height:${Math.max(1.5,m/mx*100)}%" title="${days[i]} · ${m}분"></div>`).join('')}</div><div class="blab"><span>${days[0].slice(5)}</span><span>오늘</span></div></div>
+   <div class="card" style="margin-top:16px"><h2>논문별 진행</h2><div class="scroll"><table><thead><tr><th>논문</th><th>저널</th><th class="num">필사한 문장</th><th class="num">진행률</th></tr></thead><tbody>${rows.map(({p,d})=>`<tr><td>${esc(p.title)}</td><td>${esc(p.journal||'')}</td><td class="num">${d==null?'—':d+'/'+p.total}</td><td class="num">${d==null?'—':Math.round(d/p.total*100)+'%'}</td></tr>`).join('')}</tbody></table></div><p class="note">'—'는 아직 이 기기에서 열어 보지 않은 논문입니다.</p></div>`;
+  $('#gIn').onchange=e=>{const g=Math.max(5,Math.min(240,+e.target.value||25));S.stats.goal=g;saveStats();paintGoal();renderStats()};drawDiag()}
+
+/* ---- independent writing check-up: the app's outcome measure ---- */
+const DIAG=[['intro','연구 필요성 제시 (Introduction)','내 연구 주제에 대해 기존 연구에서 알려진 것과 아직 모르는 것을 밝히고, 연구의 필요성을 제시하는 Introduction 문단을 써 보세요.'],
+ ['disc','결과 해석 (Discussion)','내 연구의 핵심 결과 하나를 가정하고, 그 의미를 선행연구와 연결해 해석하는 Discussion 문단을 써 보세요.'],
+ ['lim','한계와 후속 연구','내 연구의 한계 두 가지와 이를 보완할 후속 연구를 제안하는 문단을 써 보세요.']];
+const RUB=[['expression','표현','학술 어휘·구문이 적절하고, 주장의 강도를 알맞게 조절했는가 (hedging)'],['grammar','문법','문법·어법이 정확한가'],['cohesion','응집성','문장끼리 자연스럽게 이어지는가 (연결어, 지시어, 이미 말한 정보에서 새 정보로)'],['logic','논리 전개','이 과제에 맞는 순서로 논증이 분명하게 나아가는가'],['persuasion','설득력','과제가 요구하는 주장(필요성·해석·한계)을 독자가 납득하게 만드는가']];
+const LV=['','이해를 막는 문제가 잦음','여러 문장에 뚜렷한 문제','이해되지만 눈에 띄는 문제','사소한 문제만','강한 심리학 저널에 실릴 수준'];
+let dgTimer=null;const avgOf=s=>s?RUB.reduce((a,r)=>a+(+s[r[0]]||0),0)/RUB.length:null;const avg=x=>x&&x.scores?avgOf(x.scores):null,avgS=x=>x&&x.self?avgOf(x.self):null;
+const sgn=d=>(d>=0?'+':'')+d.toFixed(1);
+function diagSummary(xs){const out=[];const ss=xs.filter(x=>x.self),as=xs.filter(x=>x.scores);
+  if(ss.length>=2)out.push(`자기 채점 첫 진단 대비 <b style="color:var(--blue)">${sgn(avgS(ss[ss.length-1])-avgS(ss[0]))}점</b>`);
+  if(as.length>=2)out.push(`AI 채점 첫 진단 대비 <b style="color:var(--blue)">${sgn(avg(as[as.length-1])-avg(as[0]))}점</b>`);
+  const both=xs.filter(x=>x.self&&x.scores);if(both.length){const d=both.map(x=>RUB.reduce((a,r)=>a+Math.abs(x.self[r[0]]-x.scores[r[0]]),0)/RUB.length);const bias=both.reduce((a,x)=>a+avgS(x)-avg(x),0)/both.length;
+    out.push(`내 판단과 AI 판단의 차이: 최근 ${d[d.length-1].toFixed(1)}점${d.length>=2?` (첫 비교 ${d[0].toFixed(1)}점)`:''} · 평균적으로 AI보다 ${Math.abs(bias)<.15?'비슷하게':Math.abs(bias).toFixed(1)+'점 '+(bias>0?'높게':'낮게')} 매김`)}
+  return out.length?`<p style="margin:0 0 12px">${out.join(' · ')}</p>`:''}
+function selfHTML(x){const sel=S.dsSel||(S.dsSel={});return`<div class="prole"><b>자기 채점</b> — AI 점수를 보기 전에, 방금 쓴 글을 처음 읽는 심사자처럼 다시 읽고 기준별로 매겨 보세요. 글을 고쳐 쓰려면 먼저 내 글의 문제를 스스로 볼 수 있어야 합니다.</div>
+   <div class="mine" style="margin-top:12px">${esc(x.text)}</div>
+   <p class="note" style="margin:12px 0 4px">${LV.slice(1).map((l,i)=>`<b>${i+1}</b> ${l}`).join(' · ')}</p>
+   <div>${RUB.map(([k,n,d])=>`<div class="rubrow"><div><b>${n}</b><div class="note">${d}</div></div><div class="seg" role="radiogroup" aria-label="${n}">${[1,2,3,4,5].map(v=>`<button class="chip${sel[k]===v?' on':''}" data-rk="${k}" data-rv="${v}" role="radio" aria-checked="${sel[k]===v}" title="${v} · ${LV[v]}">${v}</button>`).join('')}</div></div>`).join('')}</div>
+   <label class="f" style="margin-top:12px">한 줄 메모 (선택) — 가장 잘된 점과 가장 먼저 고칠 점<input type="text" id="dsNote" value="${esc(x.selfNote||'')}"></label>
+   <div class="row" style="justify-content:flex-end;margin-top:10px"><button class="btn ghost" id="dsSkip">나중에</button><button class="btn pri" id="dsSave">자기 채점 저장${DAI()&&!x.scores?' 후 AI 채점 보기':''}</button></div>`}
+function drawDiag(){const box=$('#diagBox');if(!box)return;clearInterval(dgTimer);const dg=S.dg;const xs=S.diag.items;const sx=S.dgS&&xs.find(y=>y.id===S.dgS);const showAI=!!DAI()||xs.some(x=>x.scores);
+  const cell=(a,b)=>`${a??'—'}${showAI?`<span class="note"> / ${b??'—'}</span>`:''}`;
+  box.innerHTML=`<div class="card" style="margin-bottom:18px;border-color:var(--blue)"><h2 style="margin-bottom:6px">독립 글쓰기 진단</h2><p class="note" style="margin-top:0">이 앱의 진짜 성과 지표입니다. 원문도 AI도 없이 10분 동안 내 연구에 관한 문단을 쓰고, 매번 같은 기준(표현·문법·응집성·논리 전개·설득력, 각 1~5점)으로 먼저 스스로 채점합니다${showAI?'. 그다음 AI 채점과 비교해, 내 판단이 기준에 얼마나 가까워지는지도 봅니다':''}. 2~4주에 한 번 쓰면 변화가 보입니다.</p>
+   ${diagSummary(xs)}
+   ${sx?selfHTML(sx):dg?`<div class="prole"><b>${esc(DIAG.find(d=>d[0]===dg.kind)[1])}</b><br>${esc(DIAG.find(d=>d[0]===dg.kind)[2])}${S.stats.topic?`<br><span class="note">내 연구 주제: ${esc(S.stats.topic)}</span>`:''}</div>
+     <textarea id="dgIn" rows="10" spellcheck="false" style="margin-top:10px" aria-label="진단 글">${esc(dg.text||'')}</textarea>
+     <div class="row" style="justify-content:space-between;margin-top:10px"><span class="note" id="dgT"></span><div class="row"><button class="btn ghost" id="dgX">취소</button><button class="btn pri" id="dgGo">제출</button></div></div>`
+   :`<div class="row"><select id="dgK" style="width:auto" aria-label="진단 유형">${DIAG.map(d=>`<option value="${d[0]}">${d[1]}</option>`).join('')}</select><button class="btn pri" id="dgStart">진단 시작 (10분)</button></div>`}
+   ${xs.length?`<div class="scroll" style="margin-top:14px"><table><thead><tr><th>날짜</th><th>유형</th><th class="num">단어</th><th class="num">시간</th>${RUB.map(r=>`<th class="num">${r[1]}</th>`).join('')}<th class="num">평균</th><th></th></tr></thead><tbody>${xs.slice().reverse().map(x=>`<tr><td style="white-space:nowrap">${esc(x.d)}</td><td style="white-space:nowrap">${esc((DIAG.find(d=>d[0]===x.kind)||['',''])[1].split(' (')[0])}</td><td class="num">${x.words}</td><td class="num">${Math.round(x.secs/60)}분</td>${RUB.map(r=>`<td class="num">${cell(x.self?x.self[r[0]]:null,x.scores?x.scores[r[0]]:null)}</td>`).join('')}<td class="num"><b>${cell(x.self?avgS(x).toFixed(1):null,x.scores?avg(x).toFixed(1):null)}</b></td><td style="white-space:nowrap">${!x.self?`<button class="btn sm" data-dss="${esc(x.id)}">자기 채점</button> `:''}${!x.scores&&DAI()&&x.self?`<button class="btn sm" data-dsc="${esc(x.id)}">AI 채점</button> `:''}<button class="btn ghost sm" data-dv="${esc(x.id)}">보기</button></td></tr>`).join('')}</tbody></table></div>${showAI?'<p class="note" style="margin:6px 0 0">각 칸: 내 점수 <span class="note">/ AI 점수</span></p>':''}<div id="dgView"></div>`:''}
+   <p class="note" style="margin-bottom:0">${showAI?'AI 채점도 같은 기준으로 변화를 보기 위한 참고치일 뿐 정답은 아닙니다. ':'자기 채점만으로도 변화를 기록할 수 있습니다. '}가능하면 지도교수나 동료에게도 같은 기준으로 글을 보여 주세요.</p></div>`;
+  if(sx){$$('[data-rk]').forEach(b=>b.onclick=()=>{S.dsSel[b.dataset.rk]=+b.dataset.rv;$$(`[data-rk="${b.dataset.rk}"]`).forEach(o=>{const on=o===b;o.classList.toggle('on',on);o.setAttribute('aria-checked',on)})});
+    $('#dsSkip').onclick=()=>{S.dgS=null;S.dsSel=null;drawDiag()};
+    $('#dsSave').onclick=()=>{const miss=RUB.filter(([k])=>!S.dsSel[k]);if(miss.length){toast(`${miss.map(r=>r[1]).join(', ')} 점수를 골라 주세요.`);return}
+      sx.self={...S.dsSel};sx.selfNote=$('#dsNote').value.trim();S.dgS=null;S.dsSel=null;save('diag',S.diag,200);drawDiag();if(DAI()&&!sx.scores)scoreDiag(sx)}}
+  if(dg){const inp=$('#dgIn');inp.addEventListener('paste',e=>e.preventDefault());inp.oninput=()=>dg.text=inp.value;
+    const tick=()=>{const s=Math.round((Date.now()-dg.t0)/1000);const e=$('#dgT');if(!e){clearInterval(dgTimer);return}e.textContent=`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')} 경과 · ${words(inp.value).length}단어${s>=600?' · 10분이 지났습니다. 마무리해 주세요':''}`};tick();dgTimer=setInterval(tick,1000);
+    $('#dgX').onclick=async()=>{if(dg.text&&!await ask('쓰던 진단 글을 버릴까요?'))return;S.dg=null;drawDiag()};
+    $('#dgGo').onclick=async()=>{const t=inp.value.trim();if(words(t).length<30){toast('30단어 이상 써야 진단할 수 있습니다.');return}
+      const x={id:newId(),d:today(),kind:dg.kind,topic:S.stats.topic||'',text:t,words:words(t).length,secs:Math.round((Date.now()-dg.t0)/1000)};S.diag.items.push(x);S.dg=null;S.dgS=x.id;S.dsSel={};save('diag',S.diag,200);drawDiag();$('#diagBox').scrollIntoView({block:'start'})}}
+  else if(!sx)$('#dgStart').onclick=()=>{S.dg={kind:$('#dgK').value,t0:Date.now(),text:''};drawDiag();$('#dgIn').focus()};
+  $$('[data-dsc]').forEach(b=>b.onclick=()=>{const x=S.diag.items.find(y=>y.id===b.dataset.dsc);if(x){b.disabled=true;b.textContent='채점 중…';scoreDiag(x)}});
+  $$('[data-dss]').forEach(b=>b.onclick=()=>{S.dg=null;S.dgS=b.dataset.dss;S.dsSel={};drawDiag();$('#diagBox').scrollIntoView({block:'start'})});
+  $$('[data-dv]').forEach(b=>b.onclick=()=>{const x=S.diag.items.find(y=>y.id===b.dataset.dv);if(x)$('#dgView').innerHTML=`<div class="mine" style="margin-top:12px">${esc(x.text)}</div>${x.selfNote?`<p><b>내 메모:</b> ${esc(x.selfNote)}</p>`:''}${x.comment?`<p><b>AI 코멘트:</b> ${esc(x.comment)}</p>`:''}`})}
+async function scoreDiag(x){const kind=DIAG.find(d=>d[0]===x.kind);
+  try{const r=await aiJSON(`You are a strict, consistent rater of English academic writing in psychology. Rate the paragraph below, written in 10 minutes without references or AI help by a Korean graduate student. Task given: "${kind?kind[2]:''}" Research topic: "${x.topic||'(not given)'}".
+Score each criterion from 1 to 5 using these anchors: 1 = frequent problems that block understanding; 2 = clear problems in many sentences; 3 = understandable with noticeable problems; 4 = minor problems only; 5 = publishable in a strong psychology journal.
+Criteria: expression (appropriate academic vocabulary, phrasing and hedging), grammar (grammatical accuracy), cohesion (links between sentences, transitions, reference), logic (clear rhetorical progression for this task), persuasion (how convincingly it establishes the point the task asks for).
+Judge only this text. Return ONLY valid JSON: {"scores":{"expression":n,"grammar":n,"cohesion":n,"logic":n,"persuasion":n},"comment_ko":"Korean, 2-3 sentences: the main strength and the single most important thing to improve"}
+Paragraph: "${x.text}"`,DAI());
+    if(!r||!r.scores)throw{code:'bad'};x.scores={};RUB.forEach(([k])=>x.scores[k]=Math.max(1,Math.min(5,Math.round(+r.scores[k]||0))));x.comment=r.comment_ko||'';save('diag',S.diag,200)}catch(err){aiErr(err)}if(S.view==='stats')drawDiag()}
+
+/* ================= guide (first page) ================= */
+const GUIDE=[
+['start','처음 시작하기',`<p class="lead">PaperType은 잘 쓰인 심리학 논문을 읽고, 가리고, 다시 쓰면서 학술 영어 글쓰기를 연습하는 앱입니다. 목표는 원문과 AI 없이도 좋은 문단을 쓰는 것입니다.</p>
+<div class="gstart"><div><i>1단계</i><b>논문 추가</b><br><span class="note">투고하려는 저널의 논문을 라이브러리에 넣습니다.</span></div><div><i>2단계</i><b>오늘의 30분</b><br><span class="note">연습 화면 오른쪽 순서대로 연습합니다.</span></div><div><i>3단계</i><b>복습</b><br><span class="note">다음 날부터 복습에 나오는 항목을 먼저 끝냅니다.</span></div><div><i>4단계</i><b>진단</b><br><span class="note">2~4주에 한 번 원문 없이 써서 점수를 기록합니다.</span></div></div>
+<div class="row"><button class="btn pri" data-go="practice">샘플 논문으로 연습 시작</button><button class="btn" data-go="library">내 논문 추가하기</button></div>
+<div class="tip"><b>팁:</b>샘플 논문이 하나 들어 있어 논문을 추가하지 않아도 모든 기능을 써 볼 수 있습니다.</div>`],
+['library','논문 추가',`<p>라이브러리는 연습에 쓸 논문을 모아 두는 곳입니다. 논문은 섹션과 문단 단위로 나뉘어 저장됩니다.</p>
+<ol><li>상단 메뉴에서 <b>라이브러리</b>를 누른 뒤 <b>＋ 논문 추가</b>를 누릅니다.</li><li>PDF나 .txt 파일을 끌어다 놓거나, 본문 칸에 텍스트를 붙여 넣습니다.</li><li>제목, 저자, 저널, 출판연도를 확인하고 <b>라이브러리에 저장</b>을 누릅니다.</li></ol>
+<p>본문 칸에서 <code>## 제목</code>으로 시작하는 줄은 섹션 제목, 빈 줄은 문단 구분입니다. 저장한 논문은 <b>편집</b>으로 언제든 고칠 수 있습니다.</p>
+<div class="tip"><b>팁:</b>PDF에서 추출한 본문에는 표, 각주, 머리글이 섞일 수 있습니다. 저장하기 전에 본문 칸에서 지우세요. 여러 편을 한 번에 가져오려면 <b>설정·연동</b>의 Zotero·EndNote 가져오기를 사용하세요.</div>`],
+['modes','연습 모드 한눈에 보기',`<p>연습 화면에서 논문의 섹션과 문단을 고른 뒤, 위쪽 탭에서 연습 방식을 고릅니다. 모드는 일곱 가지입니다.</p>
+<div class="scroll"><table><thead><tr><th>모드</th><th>하는 일</th><th>언제 쓰나요</th></tr></thead><tbody>
+<tr><td><b>인출 필사</b></td><td>읽고, 가리고, 기억해서 씁니다</td><td>기본 연습</td></tr>
+<tr><td><b>보고 필사</b></td><td>원문을 보면서 그대로 입력합니다</td><td>처음 보는 문체에 익숙해질 때</td></tr>
+<tr><td><b>빈칸</b></td><td>학술 표현이 빠진 문장을 채웁니다</td><td>핵심 표현 암기</td></tr>
+<tr><td><b>재구성</b></td><td>핵심어나 의미만 보고 문장을 다시 씁니다</td><td>문장 구성 연습</td></tr>
+<tr><td><b>순서</b></td><td>섞인 문장을 원래 순서로 맞춥니다</td><td>문단 흐름 익히기</td></tr>
+<tr><td><b>논리</b></td><td>문장마다 역할을 고르고 이유를 설명합니다</td><td>논증 구조 분석</td></tr>
+<tr><td><b>먼저 쓰기·전이</b></td><td>내 연구로 먼저 쓰고, 비교하고, 고쳐 씁니다</td><td>실제 논문 쓰기에 적용</td></tr></tbody></table></div>
+<p>모든 모드에서 <b>인용 괄호 생략</b>을 켜면 (Kim, 2020) 같은 인용을 빼고 연습합니다. 문장에서 표현을 드래그하면 표현집에 저장할 수 있습니다.</p>`],
+['recall','인출 필사 <span class="en">Read · Hide · Write</span>',`<p>문장을 읽고, 가린 뒤, 기억에서 꺼내 쓰는 모드입니다. 단순히 보고 베끼는 것보다 기억에 오래 남습니다.</p>
+<ol><li><b>① 읽기</b>: 문장의 의미와 구조를 이해합니다.</li><li><b>원문 가리고 쓰기</b>를 누르고 기억나는 대로 입력한 뒤 Enter를 누릅니다.</li><li><b>③ 비교</b>: 빠뜨린 원문 단어는 붉게, 원문에 없는 내 단어는 취소선으로 표시됩니다.</li><li><b>다음 문장 →</b>으로 넘어가거나 <b>다시 쓰기</b>로 한 번 더 씁니다.</li></ol>
+<h3>옵션</h3><ul><li><b>다음 문장 먼저 예측하기</b>: 다음 문장을 보기 전에 그 문장이 할 역할과 내용을 먼저 써 봅니다.</li><li><b>첫 글자 힌트</b>: 쓰는 동안 각 단어의 첫 글자만 보여 줍니다.</li><li><b>원문 다시 보기</b>: 막히면 원문을 다시 봅니다. 다시 본 횟수가 기록됩니다.</li></ul>
+<div class="tip"><b>팁:</b>단어를 하나씩 외우기보다 의미 덩어리로 기억하세요. 같은 뜻의 다른 표현이면 일치율이 낮아도 괜찮습니다.</div>`],
+['copy','보고 필사 · 빈칸 <span class="en">Copy · Cloze</span>',`<p><b>보고 필사</b>는 원문을 보면서 그대로 입력하는 모드입니다. 맞게 입력한 글자는 진하게, 틀린 글자는 붉게 바뀝니다. 오타가 나도 스페이스를 누르면 다음 단어로 넘어갑니다.</p>
+<p><b>빈칸</b>은 학술적인 표현이 빈칸으로 바뀐 문장을 채우는 모드입니다. 파란 밑줄 칸의 단어를 떠올려 문장 전체를 입력합니다. <b>첫 글자 힌트</b>를 끄면 난도가 올라갑니다.</p>
+<div class="tip"><b>팁:</b>보고 필사는 노출량을 늘리는 용도입니다. 쓰기 실력에는 인출 필사와 먼저 쓰기가 더 효과적이므로, 보고 필사에 너무 많은 시간을 쓰지 마세요.</div>`],
+['recon','재구성 · 순서 <span class="en">Reconstruct · Reorder</span>',`<p><b>재구성</b>은 원문을 보지 않고 핵심어만 보고 영어 문장을 다시 쓰는 모드입니다.</p>
+<ol><li><b>핵심어 힌트</b>를 보고 원문의 내용을 학술적인 영어 문장으로 씁니다.</li><li>비교 결과에서 원문과 다른 단어를 확인합니다.</li><li>AI를 쓸 수 있으면 <b>한국어 의미 불러오기</b>로 의미만 보고 쓰거나, <b>AI 피드백</b>으로 문법과 표현에 대한 설명을 받을 수 있습니다.</li></ol>
+<p><b>순서</b>는 섞인 문장을 논리적인 순서대로 클릭해 문단을 복원하는 모드입니다. 연결어, 지시어(this, these), 일반에서 구체로 가는 흐름이 단서입니다.</p>`],
+['logic','논리 <span class="en">Logic</span>',`<p>문단 안에서 각 문장이 하는 역할을 고르고, 저자가 왜 이 순서로 썼는지 설명하는 모드입니다. 역할에는 연구 공백 제시, 선행연구 검토, 연구 목적 제시, 가설 제시 등이 있습니다.</p>
+<ol><li>문장마다 역할을 직접 고릅니다.</li><li><b>자기 설명</b> 칸에 이 문단의 논증 전략을 내 말로 적습니다.</li><li>AI를 쓸 수 있으면 <b>AI 분석</b>을 눌러 문장 역할과 문장 틀을 불러오고 내 분류와 비교합니다.</li></ol>
+<p>여기서 고른 역할은 <b>구조 비교</b> 화면에 모입니다. <b>섹션 흐름 보기</b>로 섹션 전체에서 문단들이 어떤 순서로 이어지는지도 볼 수 있습니다.</p>
+<div class="tip"><b>팁:</b>AI 분석을 먼저 보면 스스로 알아차릴 기회가 사라집니다. 내 분류와 설명을 먼저 쓰고 비교하세요.</div>`],
+['transfer','먼저 쓰기·전이 <span class="en">Write first</span>',`<p>모범 문단을 보기 전에 같은 역할의 문단을 내 연구 주제로 먼저 쓰고, 모범 문단과 비교한 뒤 고쳐 쓰는 모드입니다. 이 앱에서 가장 중요한 연습입니다.</p>
+<ol><li><b>내 연구 주제</b>를 한 줄로 적습니다. 한 번 적으면 계속 사용됩니다.</li><li><b>① 먼저 쓰기</b>: 모범 문단을 보지 않고 영어로 끝까지 씁니다. 막힌 표현은 한국어 메모로 남깁니다.</li><li><b>② 모범 문단과 비교</b>: 내 초고와 모범 문단을 나란히 보고, 내가 쓰지 못했던 표현과 구조를 적습니다.</li><li><b>③ 고쳐 쓰기</b>: 발견한 것을 반영해 초고를 고친 뒤 <b>완료</b>를 누릅니다.</li></ol>
+<div class="tip"><b>팁:</b>쓰다가 막힌 곳이 그 문단에서 배울 내용입니다. 고쳐 쓸 때는 모범 문단을 복사하지 말고 같은 원리를 내 연구에 적용하세요. 완성한 문단은 <b>복사</b>해서 내 논문 초안에 바로 쓸 수 있습니다.</div>`],
+['routine','오늘의 30분',`<p>연습 화면 오른쪽에 있는 하루 학습 순서입니다. 항목을 누르면 해당 모드나 화면으로 이동하고, 끝낸 항목에는 체크 표시가 붙습니다.</p>
+<div class="scroll"><table><thead><tr><th>순서</th><th>항목</th><th class="num">시간</th><th>하는 곳</th></tr></thead><tbody>${ROUTINE.map((r,i)=>`<tr><td>${i+1}</td><td>${r[1]}</td><td class="num">${r[2]}분</td><td>${r[3]==='#review'?'복습':(MODES.find(m=>m[0]===r[3])||['',''])[1]}</td></tr>`).join('')}</tbody></table></div>
+<p>상단의 막대는 오늘 학습 시간과 목표를 보여 줍니다. 목표 시간은 <b>통계</b> 화면에서 바꿀 수 있습니다.</p>
+<p class="note">시간 배분은 인지 원리를 바탕으로 한 예시이며, 검증된 최적 비율은 아닙니다.</p>`],
+['patterns','구조 비교',`<p>서로 다른 논문에서 같은 역할을 하는 문장을 모아, 그 밑에 있는 공통 구조를 찾는 화면입니다. 표현 하나보다 논증 전략을 익히는 데 목적이 있습니다.</p>
+<ol><li>위쪽에서 역할을 고릅니다. 역할마다 모인 문장 수와 논문 수가 표시됩니다.</li><li>예문을 읽고 <b>내가 찾은 공통 구조</b>에 공통으로 하는 일과 구성 요소를 적습니다.</li><li><b>내 연구에 적용</b> 칸에 같은 전략으로 내 문장을 한 문장 써 봅니다.</li><li>AI를 쓸 수 있으면 <b>AI 분석과 비교</b>로 내 정리와 비교합니다.</li></ol>
+<div class="tip"><b>팁:</b>문장은 <b>논리</b> 모드에서 역할을 고를 때 모입니다. 두 편 이상의 논문에서 같은 역할의 문장이 모여야 비교하기 좋습니다.</div>`],
+['phrases','표현집',`<p>연습 중에 드래그해서 저장한 표현을 모아 두는 곳입니다. 표현마다 원래 문장, 논문, 섹션이 함께 저장됩니다.</p>
+<ul><li>표현은 연결·전환, 헤징, 공백 제시, 목적·가설, 결과 보고, 해석·논의, 한계·제안 같은 기능별 태그로 분류됩니다.</li><li>검색창과 태그로 필요한 표현을 찾을 수 있습니다.</li><li>저장한 표현은 간격을 두고 <b>복습</b>에 나옵니다.</li></ul>`],
+['review','복습',`<p>잊어버릴 즈음에 다시 꺼내 쓰도록 일정을 잡아 주는 화면입니다. 상단 <b>복습</b> 메뉴의 숫자는 오늘 할 복습 개수입니다.</p>
+<h3>원문 없이 재작성</h3><p>전에 공부한 문단을 다음 날, 그다음에는 간격을 늘려 가며 원문 없이 다시 씁니다. 원문과 비교해 일치율이 60% 미만이면 간격이 처음부터 다시 시작됩니다.</p>
+<h3>표현 복습</h3><p>저장한 표현이 원래 문장 속 빈칸으로 나옵니다. 맞히면 다음 복습까지의 간격이 늘어나고, 틀리면 잠시 뒤 다시 나옵니다.</p>
+<div class="tip"><b>팁:</b>새 문단을 연습하기 전에 복습을 먼저 끝내세요. 시간이 지난 뒤 기억에서 꺼내 쓰는 과정이 학습을 가장 크게 강화합니다.</div>`],
+['diag','통계와 독립 글쓰기 진단',`<p><b>통계</b> 화면은 학습 시간, 연속 학습일, 연습량을 보여 줍니다. 이 앱의 실제 성과는 맨 위의 <b>독립 글쓰기 진단</b>으로 확인합니다.</p>
+<ol><li>진단 유형(연구 필요성 제시, 결과 해석, 한계와 후속 연구)을 고르고 <b>진단 시작 (10분)</b>을 누릅니다.</li><li>원문과 AI 없이 10분 동안 내 연구에 관한 문단을 씁니다. 붙여 넣기는 막혀 있습니다.</li><li>30단어 이상 쓴 뒤 <b>제출</b>을 누릅니다.</li><li><b>자기 채점</b>: 표현, 문법, 응집성, 논리 전개, 설득력을 각각 1~5점으로 매깁니다.</li><li>AI 채점을 쓰는 경우 AI 점수가 이어서 기록되고, 표에 <b>내 점수 / AI 점수</b>로 나란히 표시됩니다.</li></ol>
+<div class="tip"><b>팁:</b>2~4주에 한 번 쓰면 변화가 보입니다. 점수와 함께 내 판단과 AI 판단의 차이가 줄어드는지도 확인하세요. 가능하면 지도교수나 동료에게도 같은 기준으로 글을 보여 주세요.</div>`],
+['ai','AI 기능과 AI 없이 쓰기',`<p>AI는 글을 대신 쓰지 않습니다. 내가 먼저 쓰거나 분석한 뒤, 원문과의 비교를 돕는 용도로만 쓰입니다. 모든 AI 기능은 선택 사항입니다.</p>
+<div class="scroll"><table><thead><tr><th>화면</th><th>AI 기능</th><th>하는 일</th></tr></thead><tbody>
+<tr><td>재구성</td><td>AI 피드백</td><td>내 문장과 원문의 차이를 설명합니다</td></tr>
+<tr><td>논리</td><td>AI 분석</td><td>원문 문단의 문장 역할과 문장 틀을 보여 줍니다</td></tr>
+<tr><td>먼저 쓰기·전이</td><td>AI 코멘트 받기</td><td>고쳐 쓴 문단이 모범 문단의 구조를 따랐는지 코멘트합니다</td></tr>
+<tr><td>구조 비교</td><td>AI 분석과 비교</td><td>여러 예문의 공통 스키마를 보여 줍니다</td></tr>
+<tr><td>진단</td><td>AI 채점</td><td>자기 채점과 같은 기준으로 점수를 매깁니다</td></tr></tbody></table></div>
+<p>AI 기능을 모두 숨기려면 <b>설정·연동</b>에서 <b>AI 없이 연습하기</b>를 켭니다. 이때도 <b>진단 채점에는 AI 사용</b>을 켜 두면 진단 점수만 AI로 받을 수 있습니다.</p>
+<p>AI는 앱을 사용하는 사람의 Claude 계정으로 실행되며, 사용량도 그 계정의 한도에서 차감됩니다. 브라우저에서 파일로 직접 열면 AI 기능은 표시되지 않습니다.</p>
+<p class="note" data-aistate></p>`],
+['connect','설정·연동',`<ul><li><b>데스크톱 앱으로 설치</b>: Claude 데스크톱 앱에서 이 페이지를 열면 상단에 설치 버튼이 나타납니다. 설치하면 Windows·Mac 앱처럼 따로 실행할 수 있습니다. 웹 주소로 연 경우에는 상단의 <b>앱으로 설치</b> 버튼이나 Chrome·Edge 주소창의 설치 아이콘으로 설치합니다.</li>
+<li><b>Zotero·EndNote 가져오기</b>: 데스크톱 앱에서 파일 접근을 허용하고 Zotero(Better BibTeX)의 .bib 파일이나 EndNote의 RIS 파일 경로를 입력하면, PDF가 있는 논문을 라이브러리로 가져옵니다. 브라우저에서는 <b>파일 선택</b>으로 서지 파일과 PDF를 함께 고르면 됩니다.</li>
+<li><b>Obsidian으로 내보내기</b>: 저장한 표현, 문단 구조와 자기 설명, 초고와 수정본, 스키마, 진단 기록을 마크다운 노트로 씁니다. 논문 원문은 내보내지 않습니다.</li>
+<li><b>백업</b>: 모든 논문과 기록을 JSON 파일 하나로 내보내고 불러옵니다.</li></ul>`],
+['data','데이터 저장과 공유',`<ul><li>claude.ai나 Claude 데스크톱 앱에서 사용하면 기록이 Claude 계정의 개인 저장소에 저장되어 다른 기기에서도 이어집니다.</li>
+<li>그 밖의 환경에서는 기록이 지금 쓰는 기기에만 저장됩니다. 이 경우 <b>설정·연동</b>에서 가끔 백업을 내보내 두세요.</li>
+<li>이 앱을 공유받은 사람은 각자 자기 논문과 기록을 따로 가집니다. 다른 사람의 논문과 기록은 서로 보이지 않습니다.</li></ul>
+<p class="note">현재 저장 위치: <span data-store></span></p>`]];
+function renderGuide(){const v=$('#v-guide');
+  v.innerHTML=`<div class="guide"><nav class="gtoc" aria-label="사용법 목차"><b>사용법</b>${GUIDE.map(g=>`<button data-gs="${g[0]}">${g[1].replace(/<span.*$/,'')}</button>`).join('')}</nav>
+   <div class="gdoc"><h1>사용법</h1><div class="sub" style="margin-bottom:22px">기능별 사용 방법을 설명합니다. 왼쪽 목차에서 원하는 기능으로 이동할 수 있습니다.</div>
+   ${GUIDE.map(g=>`<section id="g-${g[0]}"><h2>${g[1]}</h2>${g[2]}</section>`).join('')}
+   <div class="row" style="margin-top:28px;border-top:1px solid var(--line);padding-top:20px"><button class="btn pri" data-go="practice">연습 시작</button><button class="btn" data-go="library">라이브러리</button></div></div></div>`;
+  const ai=v.querySelector('[data-aistate]');ai.textContent='현재 상태: '+(!AIC?'이 환경에서는 AI를 쓸 수 없어 AI 없이 동작합니다.':S.opts.noAI?`AI 없이 연습하기가 켜져 있습니다${S.opts.diagAI!==false?' (진단 채점만 AI 사용)':''}.`:'AI 기능을 사용할 수 있습니다.');
+  v.querySelector('[data-store]').textContent=DB?'Claude 계정의 개인 저장소':'이 기기';
+  $$('[data-gs]').forEach(b=>b.onclick=()=>{document.getElementById('g-'+b.dataset.gs).scrollIntoView({block:'start'});$$('[data-gs]').forEach(o=>o.classList.toggle('on',o===b))});
+  $$('#v-guide [data-go]').forEach(b=>b.onclick=()=>{LS.set('seenGuide',1);location.hash=b.dataset.go});
+  const secs=$$('#v-guide .gdoc>section');if('IntersectionObserver' in window){const io=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){const id=e.target.id.slice(2);$$('[data-gs]').forEach(b=>b.classList.toggle('on',b.dataset.gs===id))}})},{rootMargin:'-80px 0px -70% 0px'});secs.forEach(s=>io.observe(s))}}
+
+/* ================= desktop app, reference-manager import, Obsidian export, backup ================= */
+let DL=null,FA='unavailable',syncing=false;
+const CONN=()=>Object.assign({zbib:'',ris:'',enpdf:'',pdfdir:'',vault:'',vsub:'PaperType',auto:false,vauto:false},LS.get('conn')||{});
+const isApp=()=>!!(DESK&&DESK.fs);
+function drawIcon(){const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d');const rr=(x,y,w,h,r)=>{g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath()};
+  g.fillStyle='#2753c9';rr(0,0,256,256,56);g.fill();g.fillStyle='#fff';rr(66,36,124,176,12);g.fill();g.strokeStyle='#2753c9';g.lineWidth=12;g.lineCap='round';[[90,166,80],[90,166,112],[90,136,144]].forEach(([a,b,y])=>{g.beginPath();g.moveTo(a,y);g.lineTo(b,y);g.stroke()});
+  g.strokeStyle='#d2361f';g.lineWidth=15;g.beginPath();g.moveTo(148,176);g.lineTo(170,196);g.lineTo(206,146);g.stroke();return c.toDataURL('image/png')}
+async function permState(){if(!isApp())return'unavailable';try{FA=await DESK.permissions.state('full-access')}catch(e){FA='unavailable'}return FA}
+async function initDesktop(){DESK=await use('desktop');DL=await use('downloads');const b=$('#appbtn');
+  if(isApp()){DESK.app.dock.setIcon(drawIcon()).catch(()=>{});b.hidden=true;await permState();const c=CONN();
+    if(FA==='granted'){if(c.auto)runImport(true);if(c.vauto&&c.vault)exportObsidian(true)}}
+  else if(DESK&&DESK.install){let st='unavailable';try{st=await DESK.install.state()}catch(e){}
+    if(st==='available'||(st==='installed'&&DESK.install.open)){b.hidden=false;b.textContent=st==='available'?'데스크톱 앱으로 설치':'앱으로 열기';
+      b.onclick=async()=>{let r='failed';try{r=await(st==='available'?DESK.install.request():DESK.install.open())}catch(e){}
+        if(r==='installed')toast('설치를 시작했습니다. 끝나면 앱 목록에서 PaperType을 여세요.');else if(r==='failed'||r==='unavailable')toast('지금은 설치할 수 없습니다.')}}}
+  webInstallBtn();if(S.view==='connect')renderConnect()}
+/* plain-web build (GitHub Pages etc.): the browser's own "install app" prompt */
+let BIP=null;const isWeb=()=>!window.claude,standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();BIP=e;webInstallBtn();if(S.view==='connect')renderConnect()});
+window.addEventListener('appinstalled',()=>{BIP=null;const b=$('#appbtn');if(b&&b.dataset.web)b.hidden=true;toast('설치했습니다. 바탕화면이나 시작 메뉴에서 PaperType을 열 수 있습니다.')});
+async function webPrompt(){const e=BIP;if(!e)return;BIP=null;const b=$('#appbtn');if(b.dataset.web)b.hidden=true;e.prompt();try{await e.userChoice}catch(x){}if(S.view==='connect')renderConnect()}
+function webInstallBtn(){const b=$('#appbtn');if(!b||isApp()||!BIP||(!b.hidden&&!b.dataset.web))return;b.dataset.web='1';b.hidden=false;b.textContent='앱으로 설치';b.onclick=webPrompt}
+/* --- parsers: BibTeX (Zotero Better BibTeX) and RIS (EndNote, Zotero) --- */
+const unTex=s=>s.replace(/\\&/g,'&').replace(/\\%/g,'%').replace(/\\_/g,'_').replace(/[{}]/g,'').replace(/\\["'`^~]([A-Za-z])/g,'$1').replace(/\s+/g,' ').trim();
+const fmtAuth=a=>a.map(x=>x.trim()).filter(Boolean).map(x=>x.includes(',')?x.split(',')[0].trim():x.split(' ').pop()).slice(0,3).join(', ')+(a.length>3?' et al.':'');
+function parseBib(t){const out=[];let i=0;
+  while((i=t.indexOf('@',i))>=0){const m=/^@(\w+)\s*\{\s*([^,\s]+)\s*,/.exec(t.slice(i,i+300));if(!m){i++;continue}let j=i+m[0].length,dep=1;const st=j;while(j<t.length&&dep>0){if(t[j]==='{')dep++;else if(t[j]==='}')dep--;j++}const body=t.slice(st,j-1);i=j;
+    if(/^(comment|string|preamble)$/i.test(m[1]))continue;const f={};let k=0;
+    while(k<body.length){const nm=/\s*,?\s*([\w-]+)\s*=\s*/y;nm.lastIndex=k;const r=nm.exec(body);if(!r)break;k=nm.lastIndex;let v='';
+      if(body[k]==='{'){let d=0,s=k;do{if(body[k]==='{')d++;else if(body[k]==='}')d--;k++}while(k<body.length&&d>0);v=body.slice(s+1,k-1)}
+      else if(body[k]==='"'){const s=++k;while(k<body.length&&!(body[k]==='"'&&body[k-1]!=='\\'))k++;v=body.slice(s,k);k++}
+      else{const s=k;while(k<body.length&&body[k]!==',')k++;v=body.slice(s,k)}f[r[1].toLowerCase()]=v}
+    const files=(f.file||'').replace(/\\:/g,':').replace(/\\\\/g,'\\').split(';').map(x=>{const p=x.match(/([A-Za-z]:[\\/].*?\.pdf|\/.*?\.pdf|~.*?\.pdf)/i);return p?p[1]:''}).filter(Boolean);
+    out.push({key:m[2],title:unTex(f.title||''),authors:fmtAuth(unTex(f.author||'').split(/\s+and\s+/i)),journal:unTex(f.journal||f.journaltitle||''),year:(f.year||f.date||'').slice(0,4),files,src:'zotero:'+m[2]})}
+  return out}
+function parseRIS(t,pdfRoot){return t.split(/^ER\s{2}-.*$/m).map(rec=>{const f={};rec.split(/\r?\n/).forEach(l=>{const m=l.match(/^([A-Z][A-Z0-9])\s{2}-\s?(.*)$/);if(m)(f[m[1]]=f[m[1]]||[]).push(m[2].trim())});
+    if(!f.TY)return null;const title=(f.TI||f.T1||[''])[0];if(!title)return null;
+    const files=[...(f.L1||[]),...(f.L2||[]),...(f.UR||[])].filter(x=>/\.pdf$/i.test(x)).map(x=>{if(x.startsWith('internal-pdf://'))return pdfRoot?pdfRoot.replace(/[\\/]$/,'')+'/'+decodeURIComponent(x.slice(15)):'';if(x.startsWith('file://'))return decodeURIComponent(x.replace(/^file:\/\/\/?/,'')).replace(/^\/([A-Za-z]:)/,'$1');return x}).filter(Boolean);
+    return{key:'',title,authors:fmtAuth(f.AU||f.A1||[]),journal:(f.T2||f.JO||f.JF||f.J2||[''])[0],year:((f.PY||f.Y1||f.DA||[''])[0].match(/\d{4}/)||[''])[0],files,src:'ris:'+hash(title.toLowerCase())}}).filter(Boolean)}
+const baseName=p=>p.split(/[\\/]/).pop();
+/* --- importing a paper from PDF bytes --- */
+async function addPaperFromPdf(bytes,meta){const r=await extractPdf(bytes,()=>{});const secs=parseText(r.text);if(!secs.length)throw new Error('본문을 찾지 못함');
+  const id=newId();const paper={id,title:(meta.title||r.title||'제목 없음').trim(),authors:meta.authors||'',journal:meta.journal||'',year:meta.year||'',field:meta.field||'',citekey:meta.key||'',src:meta.src||'',review:true,sections:secs};
+  if(JSON.stringify(paper).length>240000)paper.sections=paper.sections.slice(0,Math.max(1,Math.floor(paper.sections.length*.6)));
+  S.papers[id]=paper;save('paper-'+id,paper,100);S.lib.unshift({id,title:paper.title,authors:paper.authors,journal:paper.journal,year:paper.year,field:paper.field,total:countS(paper),added:today(),src:paper.src,citekey:paper.citekey,review:true});save('library',{items:S.lib},300);return paper}
+const have=src=>S.lib.some(x=>x.src===src);
+async function gatherDesktop(log){const c=CONN(),fs=DESK.fs,out=[];
+  const rd=async p=>{try{return await fs.readFile(p,'utf8')}catch(e){log(`읽지 못함: ${p} (${e.message.split(':')[0]})`);return null}};
+  if(c.zbib){const t=await rd(c.zbib);if(t){const xs=parseBib(t);log(`Zotero 내보내기: 항목 ${xs.length}개`);xs.forEach(x=>{if(x.files[0])out.push({...x,path:x.files[0]})})}}
+  if(c.ris){const t=await rd(c.ris);if(t){const xs=parseRIS(t,c.enpdf);log(`RIS: 항목 ${xs.length}개`);xs.forEach(x=>{if(x.files[0])out.push({...x,path:x.files[0]})})}}
+  if(c.pdfdir){try{const es=await fs.readdir(c.pdfdir);es.filter(e=>e.isFile&&/\.pdf$/i.test(e.name)).forEach(e=>{const p=c.pdfdir.replace(/[\\/]$/,'')+'/'+e.name;out.push({title:'',src:'pdf:'+p.toLowerCase(),path:p})});log(`PDF 폴더: 파일 ${es.length}개`)}catch(e){log(`PDF 폴더를 읽지 못함 (${e.message.split(':')[0]})`)}}
+  return out.filter(x=>!have(x.src))}
+async function runImport(auto){if(syncing||!isApp())return;syncing=true;const lines=[];const log=m=>{lines.push(m);const el=$('#impLog');if(el){el.hidden=false;el.textContent=lines.join('\n')}};
+  try{if(await permState()!=='granted'){if(auto)return;await DESK.permissions.request(['full-access']);if(await permState()!=='granted'){toast('파일 접근이 허용되지 않아 가져올 수 없습니다.');return}}
+    const todo=await gatherDesktop(log);if(!todo.length){log('새로 가져올 논문이 없습니다.');if(!auto)toast('새로 가져올 논문이 없습니다.');return}
+    const cap=auto?5:20;const list=todo.slice(0,cap);
+    if(!auto&&!await ask(`새 논문 ${todo.length}편을 찾았습니다. ${list.length}편을 가져올까요?\n${list.slice(0,5).map(x=>'· '+(x.title||baseName(x.path))).join('\n')}`))return;
+    let n=0;for(const x of list){log(`가져오는 중: ${x.title||baseName(x.path)}`);try{const b=await DESK.fs.readFile(x.path);await addPaperFromPdf(b instanceof Uint8Array?b:new Uint8Array(b),x);n++}catch(e){log(`  실패: ${String(e.message||e).slice(0,80)}`)}}
+    log(`완료: ${n}편을 라이브러리에 추가했습니다${todo.length>cap?` (남은 ${todo.length-cap}편은 다음에)`:''}.`);toast(`논문 ${n}편을 가져왔습니다. 라이브러리에서 본문을 확인하세요.`);if(S.view==='library')renderLibrary()}
+  catch(e){log('오류: '+String(e.message||e).slice(0,120))}finally{syncing=false}}
+async function importPicked(files){const lines=[];const log=m=>{lines.push(m);const el=$('#impLog');if(el){el.hidden=false;el.textContent=lines.join('\n')}};
+  const pdfs={};let metas=[];for(const f of files){if(/\.pdf$/i.test(f.name))pdfs[f.name.toLowerCase()]=f;else if(/\.bib$/i.test(f.name))metas=metas.concat(parseBib(await f.text()));else if(/\.(ris|txt)$/i.test(f.name))metas=metas.concat(parseRIS(await f.text(),''))}
+  const used=new Set();const jobs=[];metas.forEach(m=>{const f=m.files.map(p=>pdfs[baseName(p).toLowerCase()]).find(Boolean)||Object.values(pdfs).find(p=>!used.has(p)&&m.title&&p.name.toLowerCase().includes(m.title.toLowerCase().split(/\W+/).filter(w=>w.length>4).slice(0,2).join(' ').split(' ')[0]||'\u0000'));if(f&&!used.has(f)&&!have(m.src)){used.add(f);jobs.push([f,m])}});
+  Object.values(pdfs).forEach(f=>{if(!used.has(f)&&!have('pdf:'+f.name.toLowerCase()))jobs.push([f,{src:'pdf:'+f.name.toLowerCase()}])});
+  if(!jobs.length){log(metas.length?'서지 항목과 짝이 맞는 PDF가 없습니다. PDF도 함께 선택해 주세요.':'가져올 PDF가 없습니다.');return}
+  let n=0;for(const[f,m]of jobs){log(`가져오는 중: ${m.title||f.name}`);try{await addPaperFromPdf(new Uint8Array(await f.arrayBuffer()),m);n++}catch(e){log(`  실패: ${String(e.message||e).slice(0,80)}`)}}
+  log(`완료: ${n}편 추가 (서지 항목 ${metas.length}개, PDF ${Object.keys(pdfs).length}개)`);toast(`논문 ${n}편을 가져왔습니다.`)}
+/* --- Obsidian notes (no full paper text: only your own study notes, frames and saved phrases) --- */
+const safe=s=>String(s||'untitled').replace(/[\\/:*?"<>|#^\[\]]/g,'').replace(/\s+/g,' ').trim().slice(0,80)||'untitled';
+const yq=s=>JSON.stringify(String(s||''));
+async function buildNotes(){const files=[];const all=libAll();
+  for(const m of all){const p=await getPaper(m.id);if(!p)continue;const pr=await getProg(m.id);const ph=S.phrases.items.filter(x=>x.pid===m.id);let paras='',trs='';
+    for(let s=0;s<p.sections.length;s++){const an=await getAna(m.id,s);p.sections[s].paras.forEach((pa,pi)=>{const a=an.p[pi],k=s+'.'+pi,ex=pr.explain[k],tr=pr.tr[k];
+      if(a||ex){paras+=`\n### ${p.sections[s].name} · 문단 ${pi+1}\n`+(a&&a.paragraph?`- 역할: ${a.paragraph.role_ko||a.paragraph.role||''}\n`:'')+(ex?`- 자기 설명: ${ex}\n`:'')+(a?a.sentences.map((x,i)=>`${i+1}. **${MOVE_KO[x.move]||x.move||''}**${x.frame?` — _${x.frame}_`:''}`).join('\n')+'\n':'')}
+      if(tr&&(tr.first||tr.revised)){trs+=`\n### ${p.sections[s].name} · 문단 ${pi+1}\n**먼저 쓴 초고**\n${tr.first||''}\n\n**발견한 것**\n${tr.noticed||''}\n\n**고쳐 쓴 글**\n${tr.revised||''}\n`}})}
+    const done=Object.keys(pr.done).length;if(!done&&!ph.length&&!paras&&!trs)continue;
+    files.push({path:`papers/${safe(m.citekey||m.title)}.md`,content:`---\ntitle: ${yq(p.title)}\nauthors: ${yq(p.authors)}\njournal: ${yq(p.journal)}\nyear: ${yq(p.year)}\n${p.citekey?`citekey: ${yq(p.citekey)}\n`:''}progress: ${yq(done+'/'+countS(p))}\ntags: [papertype]\n---\n# ${p.title}\n${p.citekey?`\n문헌 노트: [[@${p.citekey}]]\n`:''}\n## 저장한 표현\n${ph.map(x=>`- **${x.text}** — ${x.sec||''}${x.move?' · '+(MOVE_KO[x.move]||x.move):''} #${safe(x.tag).replace(/\s|·/g,'_')}`).join('\n')||'_없음_'}\n\n## 문단 구조와 자기 설명\n${paras||'_없음_'}\n\n## 먼저 쓰기 → 고쳐 쓰기\n${trs||'_없음_'}\n`})}
+  const byTag={};S.phrases.items.forEach(x=>(byTag[x.tag]=byTag[x.tag]||[]).push(x));
+  files.push({path:'Phrasebank.md',content:`# Academic Phrasebank\n`+Object.entries(byTag).map(([t,xs])=>`\n## ${t}\n`+xs.map(x=>`- **${x.text}**\n  - e.g., ${x.ctx}\n  - ${x.ptitle||''}${x.sec?' · '+x.sec:''}`).join('\n')).join('\n')+'\n'});
+  Object.entries(S.schemas).forEach(([mv,sc])=>{if(!sc||!(sc.mine||sc.ai||sc.apply))return;const ex=S.moves.items.filter(x=>x.move===mv).slice(0,8);
+    files.push({path:`schemas/${safe(MOVE_KO[mv]||mv)}.md`,content:`---\nmove: ${yq(mv)}\ntags: [papertype, schema]\n---\n# ${MOVE_KO[mv]||mv} (${mv})\n\n## 내가 찾은 공통 구조\n${sc.mine||''}\n${sc.ai?`\n## AI가 찾은 스키마\n_${sc.ai.schema||''}_\n\n${sc.ai.strategy_ko||''}\n`:''}\n## 내 연구에 적용\n${sc.apply||''}\n\n## 예문\n${ex.map(x=>`- ${x.text} — ${x.pt}`).join('\n')}\n`})});
+  if(S.diag.items.length)files.push({path:'Writing check-ups.md',content:`# 독립 글쓰기 진단\n\n각 칸: 내 점수 / AI 점수\n\n| 날짜 | 유형 | 단어 | ${RUB.map(r=>r[1]).join(' | ')} | 평균 |\n|---|---|---|${RUB.map(()=>'---').join('|')}|---|\n`+S.diag.items.map(x=>{const c=(a,b)=>`${a??'—'} / ${b??'—'}`;return`| ${x.d} | ${(DIAG.find(d=>d[0]===x.kind)||['',''])[1]} | ${x.words} | ${RUB.map(r=>c(x.self?x.self[r[0]]:null,x.scores?x.scores[r[0]]:null)).join(' | ')} | ${c(x.self?avgS(x).toFixed(1):null,x.scores?avg(x).toFixed(1):null)} |`}).join('\n')+'\n\n'+S.diag.items.map(x=>`## ${x.d}\n${x.text}\n${x.selfNote?`\n- 내 메모: ${x.selfNote}\n`:''}${x.comment?`\n> AI: ${x.comment}\n`:''}`).join('\n')});
+  return files}
+async function exportObsidian(auto){const c=CONN();if(!isApp()||!c.vault){if(!auto)toast('Obsidian 볼트 폴더 경로를 먼저 입력해 주세요.');return}
+  try{if(await permState()!=='granted'){if(auto)return;await DESK.permissions.request(['full-access']);if(await permState()!=='granted'){toast('파일 접근이 허용되지 않았습니다.');return}}
+    const root=c.vault.replace(/[\\/]$/,'')+'/'+safe(c.vsub||'PaperType');const files=await buildNotes();
+    for(const f of files){const p=root+'/'+f.path;await DESK.fs.mkdir(p.slice(0,p.lastIndexOf('/')),{recursive:true});await DESK.fs.writeFile(p,f.content,'utf8')}
+    if(!auto)toast(`Obsidian에 노트 ${files.length}개를 썼습니다.`)}catch(e){if(!auto)toast('쓰지 못했습니다: '+String(e.message||e).slice(0,60))}}
+/* --- backup --- */
+async function buildBackup(){const data={};for(const k of ['library','phrases','stats','moves','rewrite','diag','schemas'])data[k]=k==='library'?{items:S.lib}:S[k];
+  for(const m of libAll()){if(!m.sample){const p=await getPaper(m.id);if(p)data['paper-'+m.id]=p}const pr=await getProg(m.id);data['prog-'+m.id]=pr;const p=await getPaper(m.id);if(p)for(let s=0;s<p.sections.length;s++){const a=await getAna(m.id,s);if(Object.keys(a.p).length||a.sec)data['ana-'+m.id+'-'+s]=a}}
+  return JSON.stringify({app:'PaperType',v:1,date:today(),data})}
+async function saveText(name,text){if(isApp()&&FA==='granted'){const dir='~/PaperType';await DESK.fs.mkdir(dir,{recursive:true});await DESK.fs.writeFile(dir+'/'+name,text,'utf8');toast(`~/PaperType/${name}에 저장했습니다.`);DESK.shell.showItemInFolder(dir+'/'+name).catch(()=>{});return true}
+  if(DL){try{await DL.save({filename:name,data:text});return true}catch(e){toast('저장이 취소되었습니다.');return false}}
+  try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:name.endsWith('.json')?'application/json':'text/markdown'}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000);toast(`${name} 파일을 내려받았습니다.`);return true}
+  catch(e){try{await navigator.clipboard.writeText(text);toast('파일로 저장할 수 없어 클립보드에 복사했습니다.');return true}catch(e2){toast('저장하지 못했습니다.');return false}}}
+async function restoreBackup(file){let j;try{j=JSON.parse(await file.text())}catch(e){toast('백업 파일을 읽지 못했습니다.');return}if(!j||j.app!=='PaperType'||!j.data){toast('PaperType 백업 파일이 아닙니다.');return}
+  if(!await ask(`${j.date} 백업을 불러올까요? 같은 논문·기록은 백업 내용으로 바뀝니다. 백업에 없는 지금의 논문은 그대로 남습니다.`))return;
+  const d=j.data;for(const[k,v]of Object.entries(d)){if(k==='library'){const ids=new Set(v.items.map(x=>x.id));S.lib=[...v.items,...S.lib.filter(x=>!ids.has(x.id))];save('library',{items:S.lib},200)}else{save(k,v,200);if(['phrases','stats','moves','rewrite','diag','schemas'].includes(k)){if(k==='stats')Object.assign(S.stats,v);else S[k]=v}}}
+  S.papers={sample:SAMPLE};S.prog={};S.ana={};S.cur=null;paintDue();paintGoal();toast('백업을 불러왔습니다.')}
+/* --- the view --- */
+async function renderConnect(){const v=$('#v-connect');const c=CONN();const app=isApp();if(app)await permState();
+  let inst='unavailable';if(!app&&DESK&&DESK.install){try{inst=await DESK.install.state()}catch(e){}}
+  const pill=FA==='granted'?'<span class="pill ok">파일 접근 허용됨</span>':FA==='denied'?'<span class="pill warn">파일 접근 거부됨</span>':FA==='prompt'?'<span class="pill">파일 접근 아직 묻지 않음</span>':'<span class="pill warn">파일 접근 불가</span>';
+  const fld=(id,label,val,ph)=>`<label class="f">${label}<input type="text" id="${id}" value="${esc(val)}" placeholder="${esc(ph)}" spellcheck="false"></label>`;
+  v.innerHTML=`<h1>설정·연동</h1><div class="sub" style="margin-bottom:18px">AI 사용 여부, 데스크톱 앱 설치, Zotero·EndNote·Obsidian 연동, 백업을 설정합니다.</div>
+   <div class="card" style="margin-bottom:16px"><h2>AI 사용</h2>
+    ${AIC?`<label class="tog" style="font-size:15px"><input type="checkbox" id="sNoAI"${S.opts.noAI?' checked':''}><b>AI 없이 연습하기</b></label>
+     <p class="note" style="margin:6px 0 12px 26px">연습 화면의 AI 피드백, 문장 역할 분석, 한국어 의미 불러오기, 문단 코멘트, 구조 비교의 AI 스키마를 모두 숨깁니다. 내 글은 원문하고만 비교합니다.</p>
+     <label class="tog" style="margin-left:26px"><input type="checkbox" id="sDiagAI"${S.opts.diagAI!==false?' checked':''}${S.opts.noAI?'':' disabled'}>진단 채점에는 AI 사용</label>
+     <p class="note" style="margin:6px 0 0 26px">'AI 없이 연습하기'를 켰을 때만 적용됩니다. 끄면 진단도 자기 채점만 기록합니다.</p>`
+    :`<p class="note" style="margin:0">지금 환경에서는 AI를 쓸 수 없어 모든 기능이 AI 없이 동작합니다. claude.ai나 Claude 데스크톱 앱에서 열면 AI 기능을 켜고 끌 수 있습니다.</p>`}</div>
+   <div class="card" style="margin-bottom:16px"><h2>앱 상태</h2>
+    ${app?`<p style="margin:0 0 10px">데스크톱 앱에서 실행 중 ${pill}</p>${FA!=='granted'?`<div class="row"><button class="btn pri" id="cPerm">${FA==='denied'?'권한 설정 열기':'파일 접근 허용하기'}</button><span class="note">허용하면 아래 폴더를 읽고 씁니다. 허용하지 않아도 다른 기능은 모두 쓸 수 있습니다.</span></div>`:''}
+      ${FA==='unavailable'?'<p class="note">이 앱을 만든 사람과 다른 조직의 계정이면 보안 정책상 파일 접근이 허용되지 않습니다. 이 경우 아래의 파일 선택 방식으로 가져오고 내보내세요.</p>':''}`
+    :isWeb()?(standalone()?`<p style="margin:0">설치된 앱으로 실행 중입니다. 기록은 이 컴퓨터의 브라우저 저장소에 저장됩니다.</p>`
+      :`<p style="margin:0 0 10px">웹 브라우저에서 열려 있습니다. 설치하면 바탕화면이나 시작 메뉴에서 따로 실행할 수 있고, 인터넷이 없어도 열립니다.</p>${BIP?'<button class="btn pri" id="cWeb">앱으로 설치</button>':'<p class="note">Chrome이나 Edge에서는 주소창 오른쪽의 설치 아이콘(⊕)을 누르면 설치됩니다. Safari(Mac)에서는 파일 메뉴의 "Dock에 추가"를 쓰세요. 설치해도 기록은 이 브라우저에 저장된 것과 같습니다.</p>'}`)
+    :`<p style="margin:0 0 10px">지금은 Claude 화면 안에서 열려 있습니다.</p>${inst==='available'||inst==='installed'?`<button class="btn pri" id="cInst">${inst==='available'?'데스크톱 앱으로 설치':'설치된 앱 열기'}</button>`:'<p class="note">Claude 데스크톱 앱에서 이 페이지를 열면 "데스크톱 앱으로 설치" 버튼이 나타납니다.</p>'}`}
+    <p class="note" style="margin-bottom:0">저장 위치: ${DB?'Claude 계정의 개인 저장소 (다른 기기에서도 이어짐)':'이 기기 (백업을 내보내 두세요)'}</p></div>
+   <div class="card" style="margin-bottom:16px"><h2>논문 가져오기</h2>
+    ${app?`<div class="grid2">${fld('cZbib','Zotero · Better BibTeX 자동 내보내기 파일 (.bib)',c.zbib,'~/Zotero/papertype.bib')}${fld('cRis','EndNote · 내보낸 RIS 파일',c.ris,'~/Documents/endnote-export.ris')}${fld('cEnpdf','EndNote PDF 폴더 (라이브러리.Data/PDF)',c.enpdf,'~/Documents/My EndNote Library.Data/PDF')}${fld('cPdf','PDF 폴더 (그냥 PDF만 모아 둔 곳)',c.pdfdir,'~/Documents/PaperType PDFs')}</div>
+     <div class="row" style="margin-top:12px;justify-content:space-between"><label class="tog"><input type="checkbox" id="cAuto"${c.auto?' checked':''}>앱을 열 때 새 논문 자동으로 가져오기 (한 번에 5편)</label><button class="btn pri" id="cRun">지금 가져오기</button></div>
+     <details class="note" style="margin-top:8px"><summary style="cursor:pointer">설정 방법</summary><p><b>Zotero</b>: Better BibTeX 플러그인 설치 → 투고 목표 컬렉션을 우클릭 → 컬렉션 내보내기 → 형식 'Better BibTeX', <b>Keep updated</b> 체크 → 저장한 .bib 경로를 위에 입력. 컬렉션에 논문을 넣으면 자동으로 반영됩니다.</p><p><b>EndNote</b>: 그룹 선택 → File › Export → 형식 'RefMan (RIS) Export' → 저장한 파일 경로와, 라이브러리 옆의 <code>.Data/PDF</code> 폴더 경로를 입력. 새 논문을 넣으면 다시 내보내 주세요.</p></details>`:''}
+    <p class="note" style="margin:${app?'14px':'0'} 0 8px">${app?'또는 파일을 직접 고를 수도 있습니다.':'서지 파일(.bib 또는 .ris)과 PDF를 한꺼번에 선택하면 파일 이름과 제목으로 짝지어 가져옵니다. PDF만 골라도 됩니다.'}</p>
+    <label class="btn" style="cursor:pointer">파일 선택 (.bib · .ris · .pdf)<input type="file" id="cPick" multiple accept=".bib,.ris,.txt,.pdf,application/pdf" hidden></label>
+    <div class="log" id="impLog" hidden></div><p class="note" style="margin-bottom:0">가져온 논문은 라이브러리에서 '본문 확인 필요'로 표시됩니다. PDF 추출은 표·각주가 섞일 수 있으니 편집에서 한 번 확인해 주세요.</p></div>
+   <div class="card" style="margin-bottom:16px"><h2>Obsidian으로 내보내기</h2><p class="note" style="margin-top:0">논문 원문은 내보내지 않습니다. 저장한 표현, 문단 구조와 자기 설명, 먼저 쓰기 초고와 수정본, 스키마, 진단 기록만 마크다운 노트로 씁니다. Zotero 인용 키가 있으면 <code>[[@citekey]]</code>로 문헌 노트와 연결됩니다.</p>
+    ${app?`<div class="grid2">${fld('cVault','Obsidian 볼트 폴더',c.vault,'~/Documents/Obsidian/MyVault')}${fld('cVsub','볼트 안 하위 폴더',c.vsub,'PaperType')}</div>
+     <div class="row" style="margin-top:12px;justify-content:space-between"><label class="tog"><input type="checkbox" id="cVauto"${c.vauto?' checked':''}>앱을 열 때 자동으로 갱신</label><button class="btn pri" id="cObs">Obsidian에 쓰기</button></div><p class="note">이 하위 폴더의 PaperType 노트는 내보낼 때마다 새로 덮어씁니다. 직접 쓰는 메모는 다른 노트에 적어 주세요.</p>`
+    :`<button class="btn" id="cMd">마크다운 한 파일로 받기</button>`}</div>
+   <div class="card"><h2>백업</h2><p class="note" style="margin-top:0">논문, 진행 기록, 분석, 표현집, 진단 기록 전체를 JSON 파일 하나로 저장하고 불러옵니다. 다른 컴퓨터로 옮기거나 기록을 보관할 때 쓰세요.</p>
+    <div class="row"><button class="btn pri" id="cBak">백업 내보내기</button><label class="btn" style="cursor:pointer">백업 불러오기<input type="file" id="cRes" accept=".json,application/json" hidden></label></div></div>`;
+  const keep=()=>{const n={...CONN()};[['cZbib','zbib'],['cRis','ris'],['cEnpdf','enpdf'],['cPdf','pdfdir'],['cVault','vault'],['cVsub','vsub']].forEach(([i,k])=>{if($('#'+i))n[k]=$('#'+i).value.trim()});[['cAuto','auto'],['cVauto','vauto']].forEach(([i,k])=>{if($('#'+i))n[k]=$('#'+i).checked});LS.set('conn',n)};
+  $$('#v-connect input[type=text],#v-connect input[type=checkbox]').forEach(e=>e.addEventListener('change',keep));
+  if($('#sNoAI'))$('#sNoAI').onchange=e=>{S.opts.noAI=e.target.checked;saveOpts();applyAI();$('#sDiagAI').disabled=!S.opts.noAI;toast(S.opts.noAI?'AI 없이 연습합니다. AI 버튼이 모두 숨겨집니다.':'AI 기능을 다시 표시합니다.')};
+  if($('#sDiagAI'))$('#sDiagAI').onchange=e=>{S.opts.diagAI=e.target.checked;saveOpts()};
+  if($('#cPerm'))$('#cPerm').onclick=async()=>{try{if(FA==='denied')await DESK.permissions.manage();else await DESK.permissions.request(['full-access'])}catch(e){toast('권한 창을 열지 못했습니다.')}renderConnect()};
+  if($('#cInst'))$('#cInst').onclick=()=>$('#appbtn').click();
+  if($('#cWeb'))$('#cWeb').onclick=webPrompt;
+  if($('#cRun'))$('#cRun').onclick=()=>{keep();runImport(false)};
+  if($('#cObs'))$('#cObs').onclick=()=>{keep();exportObsidian(false)};
+  if($('#cMd'))$('#cMd').onclick=async()=>{const fs=await buildNotes();saveText(`PaperType-notes-${today()}.md`,fs.map(f=>`<!-- ${f.path} -->\n${f.content}`).join('\n\n---\n\n'))};
+  $('#cPick').onchange=e=>{const f=[...e.target.files];e.target.value='';if(f.length)importPicked(f)};
+  $('#cBak').onclick=async e=>{e.target.disabled=true;try{await saveText(`PaperType-backup-${today()}.json`,await buildBackup())}finally{e.target.disabled=false}};
+  $('#cRes').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)restoreBackup(f)}}
+
+/* ================= routing & init ================= */
+const VIEWS={guide:renderGuide,practice:renderPractice,library:renderLibrary,patterns:renderPatterns,phrases:renderPhrases,review:renderReview,stats:renderStats,connect:renderConnect};
+function route(){const h=location.hash.slice(1);const v=VIEWS[h]?h:(LS.get('seenGuide')?'practice':'guide');if(v!=='guide')LS.set('seenGuide',1);if(S.view!==v)window.scrollTo(0,0);S.view=v;$$('.view').forEach(e=>e.hidden=e.id!=='v-'+v);$$('nav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+v));$('#savebtn').hidden=true;VIEWS[v]()}
+function rerender(){VIEWS[S.view]()}
+addEventListener('hashchange',route);
+const use=n=>{try{return window.claude&&window.claude.use?Promise.resolve(window.claude.use(n)).catch(()=>null):Promise.resolve(null)}catch(e){return Promise.resolve(null)}};
+async function init(){Object.assign(S.opts,LS.get('opts')||{});S.mode=LS.get('mode')||'recall';if(!MODES.some(m=>m[0]===S.mode))S.mode='recall';S.lib=(LS.get('library')||{items:[]}).items||[];S.phrases=LS.get('phrases')||{items:[]};Object.assign(S.stats,LS.get('stats')||{});
+  const LSK={moves:{items:[]},schemas:{},rewrite:{items:[]},diag:{items:[]}};for(const k in LSK)S[k]=LS.get(k)||LSK[k];
+  paintGoal();paintDue();route();
+  const [db,user,smp]=await Promise.all([use('db'),use('user'),use('sample')]);
+  if(smp){AIC=smp;applyAI()}
+  if(db&&user){try{const id=await user.id();if(id){DB=db;UID=id}}catch(e){}}
+  if(DB&&user){try{if(await user.can('data.write')===false)DB=null}catch(e){}}
+  await loadAll(!!DB);
+  if(S.cur){const pid=S.cur.pid;delete S.prog[pid];const at=[S.cur.s,S.cur.p,S.cur.i];S.cur=null;await openPaper(pid,at)}
+  $('#syncnote').textContent=DB?'학습 기록은 Claude 계정의 개인 저장소에 자동 저장되어 다른 기기에서도 이어집니다.':LOCALNOTE;
+  paintGoal();paintDue();rerender();initDesktop()}
+async function loadAll(remote){const keys=['library','phrases','stats','moves','rewrite','diag','schemas'];
+  for(const k of keys){const x=await load(k);const ok=x&&(k==='schemas'||k==='stats'||Array.isArray(x.items));
+    if(ok){if(k==='library')S.lib=x.items;else if(k==='stats')Object.assign(S.stats,x);else S[k]=x}
+    else if(remote){const cur=k==='library'?{items:S.lib}:S[k];const has=k==='schemas'||k==='stats'?Object.keys(cur).length:cur.items.length;if(has){save(k,cur,100);if(k==='library')for(const m of S.lib){const p=(await IDB.get('paper-'+m.id))||LS.get('paper-'+m.id);if(p)save('paper-'+m.id,p,100)}}}}}
+init();
+}
+</script>
+<script>if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
+</body>
+</html>

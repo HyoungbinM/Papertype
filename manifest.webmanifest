@@ -1,0 +1,31 @@
+{
+  "name": "PaperType · 학술 영어 글쓰기 훈련",
+  "short_name": "PaperType",
+  "description": "잘 쓰인 심리학 논문을 읽고, 가리고, 다시 쓰면서 학술 영어 글쓰기를 연습하는 앱",
+  "lang": "ko",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#2753c9",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
